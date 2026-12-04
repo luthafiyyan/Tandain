@@ -30,9 +30,10 @@
 
       <!-- Label Privasi Tunggal -->
       <div class="popover-anchor">
-        <button id="btnOfflineChip" class="privacy-label" aria-haspopup="dialog" aria-expanded="false" title="Informasi Privasi">
-          <span class="status-indicator"></span>
-          <span>Diproses di perangkat ini</span>
+        <button id="btnOfflineChip" class="privacy-label" aria-haspopup="dialog" aria-expanded="false" aria-label="Diproses 100% di perangkat ini" title="Informasi Privasi">
+          <span class="status-indicator" aria-hidden="true"></span>
+          <span class="privacy-label-full">Diproses di perangkat ini</span>
+          <span class="privacy-label-short" aria-hidden="true">Offline</span>
         </button>
         <div id="offlinePopover" class="ios-popover" role="dialog" aria-label="Jaminan Privasi">
           <p class="popover-lead">Dokumenmu tidak diunggah ke mana pun.</p>
@@ -69,8 +70,8 @@
     </div>
   </header>
 
-  <!-- macOS 3-Pane Workspace -->
-  <div class="app-workspace">
+  <!-- macOS 3-Pane Workspace (is-empty saat belum ada berkas) -->
+  <div id="appWorkspace" class="app-workspace is-empty">
 
     <!-- Pane 1: Sidebar Dokumen (~240px, Finder style) -->
     <aside id="sidebarDocs" class="app-sidebar" aria-label="Daftar Dokumen">
@@ -83,6 +84,12 @@
       <div id="batchStrip" class="doc-list-scroll">
         <!-- Terisi secara dinamis -->
       </div>
+
+      <!-- Aksi cepat tambah dokumen untuk mobile/tablet horizontal strip -->
+      <button id="btnAddMoreDocsCompact" class="btn-tinted-compact" title="Tambah dokumen" aria-label="Tambah dokumen">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Tambah</span>
+      </button>
 
       <div class="sidebar-footer">
         <button id="btnAddMoreDocs" class="btn-tinted-full">
@@ -102,11 +109,12 @@
       <!-- Keadaan Kosong: Dropzone Polos -->
       <div id="dropzoneCard" class="empty-dropzone" role="button" tabindex="0" aria-label="Pilih dokumen">
         <div class="dropzone-box">
-          <h2 class="dropzone-title">Tarik dokumen ke sini</h2>
+          <h1 class="dropzone-title">Tarik dokumen ke sini</h1>
           <p class="dropzone-sub">KTP, KK, NPWP, ijazah. JPG, PNG, WEBP, PDF.</p>
+          <p class="dropzone-privacy">Diproses 100% di perangkat ini. Berkas tidak pernah diunggah ke server.</p>
           <div class="dropzone-actions">
-            <button id="btnBrowseFile" class="btn-filled">Pilih File</button>
-            <button id="btnSampleDoc" class="btn-plain">Coba dengan contoh dokumen</button>
+            <button id="btnBrowseFile" type="button" class="btn-filled">Pilih Berkas</button>
+            <button id="btnSampleDoc" type="button" class="btn-plain">Coba dengan contoh dokumen</button>
           </div>
           <input type="file" id="fileInput" multiple accept="image/jpeg,image/png,image/webp,application/pdf" style="display: none;" />
         </div>
@@ -289,11 +297,11 @@
                 <div class="list-row sub-row">
                   <span class="row-label-sub">Warna teks</span>
                   <div class="color-palette-row">
-                    <button type="button" class="color-dot active" data-color="#C8372D" style="background:#C8372D;" title="Merah"></button>
-                    <button type="button" class="color-dot" data-color="#1D1D1F" style="background:#1D1D1F;" title="Hitam"></button>
-                    <button type="button" class="color-dot" data-color="#007AFF" style="background:#007AFF;" title="Biru"></button>
-                    <button type="button" class="color-dot" data-color="#FFFFFF" style="background:#FFFFFF; border:1px solid #D1D1D6;" title="Putih"></button>
-                    <input type="color" id="customColorPicker" class="custom-color-circle" value="#C8372D" title="Warna lain" />
+                    <button type="button" class="color-dot active" data-color="#C8372D" style="background:#C8372D;" title="Merah" aria-label="Warna merah" aria-pressed="true"></button>
+                    <button type="button" class="color-dot" data-color="#1D1D1F" style="background:#1D1D1F;" title="Hitam" aria-label="Warna hitam" aria-pressed="false"></button>
+                    <button type="button" class="color-dot" data-color="#0066D6" style="background:#0066D6;" title="Biru" aria-label="Warna biru" aria-pressed="false"></button>
+                    <button type="button" class="color-dot" data-color="#FFFFFF" style="background:#FFFFFF; border:1px solid #D1D1D6;" title="Putih" aria-label="Warna putih" aria-pressed="false"></button>
+                    <input type="color" id="customColorPicker" class="custom-color-circle" value="#C8372D" title="Warna lain" aria-label="Pilih warna kustom" />
                   </div>
                 </div>
 
@@ -365,10 +373,16 @@
               <span id="activeDocName" class="row-value ellipsis">-</span>
             </div>
 
-            <!-- Tombol Unduh Utama -->
+            <!-- Tombol Unduh & Bagikan -->
             <div class="download-btn-wrap">
-              <button id="btnDownloadActive" class="btn-filled-lg" disabled>
+              <button id="btnDownloadActive" type="button" class="btn-filled-lg" disabled>
                 <span>Unduh Dokumen (<span id="downloadFormatLabel">PNG</span>)</span>
+              </button>
+              <button id="btnShareActive" type="button" class="btn-tinted-full" style="display: none; margin-top: 8px;" disabled>
+                <span>Bagikan Dokumen</span>
+              </button>
+              <button id="btnDownloadBatchZipCompact" type="button" class="btn-plain-sm" style="display: none; width: 100%; margin-top: 6px;">
+                Unduh Semua (.ZIP)
               </button>
             </div>
 
@@ -404,8 +418,23 @@
     </div>
   </div>
 
+  <!-- iOS Modal Input: Simpan Preset Baru -->
+  <div id="savePresetModal" class="ios-modal-backdrop" style="display: none;">
+    <div class="ios-alert" role="dialog" aria-modal="true" aria-labelledby="savePresetTitle">
+      <div class="alert-content">
+        <h3 id="savePresetTitle" class="alert-title">Simpan Preset</h3>
+        <p class="alert-desc">Beri nama untuk pengaturan watermark ini.</p>
+        <input type="text" id="inputPresetName" class="ios-input" maxlength="40" placeholder="Misal: Lamar Kerja BUMN" aria-label="Nama preset baru" />
+      </div>
+      <div class="alert-actions">
+        <button id="btnCancelSavePreset" type="button" class="alert-btn cancel">Batal</button>
+        <button id="btnConfirmSavePreset" type="button" class="alert-btn primary">Simpan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notifikasi (Bawah Tengah) -->
-  <div id="toastContainer" class="toast-stack"></div>
+  <div id="toastContainer" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Footer Satu Baris Kecil -->
   <footer class="app-footer">

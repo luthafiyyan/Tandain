@@ -263,7 +263,10 @@ function setupResetModal() {
   const btnConfirm = document.getElementById('btnConfirmReset');
 
   btnTrigger?.addEventListener('click', () => {
-    if (modal) modal.style.display = 'flex';
+    if (modal) {
+      modal.style.display = 'flex';
+      btnCancel?.focus();
+    }
   });
 
   btnCancel?.addEventListener('click', () => {
@@ -272,6 +275,12 @@ function setupResetModal() {
 
   modal?.addEventListener('click', (e) => {
     if (e.target === modal) modal.style.display = 'none';
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && modal.style.display === 'flex') {
+      modal.style.display = 'none';
+    }
   });
 
   btnConfirm?.addEventListener('click', () => {
@@ -289,6 +298,7 @@ function setupFileInputs() {
   const btnBrowse = document.getElementById('btnBrowseFile');
   const btnSample = document.getElementById('btnSampleDoc');
   const btnAddMore = document.getElementById('btnAddMoreDocs');
+  const btnAddMoreCompact = document.getElementById('btnAddMoreDocsCompact');
 
   btnBrowse?.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -296,6 +306,7 @@ function setupFileInputs() {
   });
 
   btnAddMore?.addEventListener('click', () => fileInput?.click());
+  btnAddMoreCompact?.addEventListener('click', () => fileInput?.click());
 
   dropzoneCard?.addEventListener('click', (e) => {
     if (e.target !== btnBrowse && e.target !== btnSample) {
@@ -367,17 +378,49 @@ function setupFileInputs() {
   });
 }
 
+const SUPPORTED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.pdf'];
+const SUPPORTED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
+
+function isFileSupported(file) {
+  const name = (file.name || '').toLowerCase();
+  const hasValidExt = SUPPORTED_EXTENSIONS.some(ext => name.endsWith(ext));
+  const hasValidMime = file.type ? SUPPORTED_MIME_TYPES.includes(file.type) : hasValidExt;
+  return hasValidExt || hasValidMime;
+}
+
 async function handleFiles(files) {
-  showToast(`Membaca ${files.length} dokumen...`);
+  const validFiles = [];
+  for (const file of files) {
+    if (!isFileSupported(file)) {
+      showToast(`Format tidak didukung: ${file.name}. Gunakan JPG, PNG, WEBP, atau PDF.`);
+      continue;
+    }
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      showToast(`Berkas terlalu besar (${file.name}). Maksimal 50 MB.`);
+      continue;
+    }
+    validFiles.push(file);
+  }
+
+  if (validFiles.length === 0) return;
+  showToast(`Membaca ${validFiles.length} dokumen...`);
 
   const newDocs = [];
-  for (const file of files) {
+  for (const file of validFiles) {
     try {
-      const doc = await loadDocument(file);
+      const doc = await loadDocument(file, (statusText) => {
+        if (statusText.includes('halaman')) showToast(statusText, 1200);
+      });
       newDocs.push(doc);
     } catch (err) {
       console.error('Gagal membaca:', file.name, err);
-      showToast(`Gagal membaca ${file.name}`);
+      const msg = String(err?.message || '').toLowerCase();
+      if (msg.includes('password')) {
+        showToast(`PDF "${file.name}" dilindungi kata sandi.`);
+      } else {
+        showToast(`Gagal membaca ${file.name}. Pastikan berkas tidak rusak.`);
+      }
     }
   }
 
@@ -387,18 +430,23 @@ async function handleFiles(files) {
   loadedDocuments = [...loadedDocuments, ...newDocs];
   activeDocIndex = previousCount;
   showWorkspaceView();
+  showToast(`${newDocs.length} dokumen siap ditandai.`);
 }
 
 function showWorkspaceView() {
+  const workspace = document.getElementById('appWorkspace');
   const dropzoneCard = document.getElementById('dropzoneCard');
   const previewArea = document.getElementById('previewArea');
   const btnDownload = document.getElementById('btnDownloadActive');
   const btnDownloadTop = document.getElementById('btnDownloadActiveTop');
+  const btnShare = document.getElementById('btnShareActive');
 
+  workspace?.classList.remove('is-empty');
   if (dropzoneCard) dropzoneCard.style.display = 'none';
   if (previewArea) previewArea.style.display = 'flex';
   if (btnDownload) btnDownload.disabled = false;
   if (btnDownloadTop) btnDownloadTop.disabled = false;
+  if (btnShare) btnShare.disabled = false;
 
   updateSidebarList();
   updateActiveDocView();
@@ -411,34 +459,48 @@ function updateSidebarList() {
   const batchStrip = document.getElementById('batchStrip');
   const batchCountBadge = document.getElementById('batchCountBadge');
   const btnBatchZip = document.getElementById('btnDownloadBatchZip');
+  const btnBatchZipCompact = document.getElementById('btnDownloadBatchZipCompact');
   const sidebarDocs = document.getElementById('sidebarDocs');
 
   if (!batchStrip) return;
 
-  sidebarDocs?.classList.toggle('has-docs', loadedDocuments.length > 1);
+  const hasMultiple = loadedDocuments.length > 1;
+  sidebarDocs?.classList.toggle('has-docs', hasMultiple);
 
   if (batchCountBadge) batchCountBadge.textContent = String(loadedDocuments.length);
 
-  if (loadedDocuments.length > 1) {
-    if (btnBatchZip) btnBatchZip.style.display = 'block';
-  } else {
-    if (btnBatchZip) btnBatchZip.style.display = 'none';
-  }
+  if (btnBatchZip) btnBatchZip.style.display = hasMultiple ? 'block' : 'none';
+  if (btnBatchZipCompact) btnBatchZipCompact.style.display = hasMultiple ? 'block' : 'none';
 
   batchStrip.innerHTML = '';
   loadedDocuments.forEach((doc, idx) => {
     const item = document.createElement('div');
     item.className = `doc-list-item ${idx === activeDocIndex ? 'active' : ''}`;
-    
-    item.innerHTML = `
-      <div class="doc-item-left">
-        <span class="doc-format-pill">${doc.isPdf ? 'PDF' : 'IMG'}</span>
-        <span class="doc-title-text" title="${doc.name}">${doc.name}</span>
-      </div>
-      <button class="btn-doc-remove" title="Hapus dokumen" aria-label="Hapus dokumen">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg>
-      </button>
-    `;
+
+    const left = document.createElement('div');
+    left.className = 'doc-item-left';
+
+    const pill = document.createElement('span');
+    pill.className = 'doc-format-pill';
+    pill.textContent = doc.isPdf ? 'PDF' : 'IMG';
+
+    const title = document.createElement('span');
+    title.className = 'doc-title-text';
+    title.setAttribute('title', doc.name);
+    title.textContent = doc.name;
+
+    left.appendChild(pill);
+    left.appendChild(title);
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn-doc-remove';
+    removeBtn.setAttribute('title', 'Hapus dokumen');
+    removeBtn.setAttribute('aria-label', `Hapus dokumen ${doc.name}`);
+    removeBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+
+    item.appendChild(left);
+    item.appendChild(removeBtn);
 
     item.addEventListener('click', (e) => {
       if (e.target.closest('.btn-doc-remove')) return;
@@ -447,7 +509,7 @@ function updateSidebarList() {
       updateActiveDocView();
     });
 
-    item.querySelector('.btn-doc-remove')?.addEventListener('click', (e) => {
+    removeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       removeDocAt(idx);
     });
@@ -528,7 +590,7 @@ function setupToolbarModes() {
     const isWatermark = mode === 'watermark';
     const isSensor = mode === 'sensor';
     const isUnduh = mode === 'unduh';
-    const isMobile = window.innerWidth <= 768;
+    const isMobile = window.innerWidth <= 767;
 
     [tabWatermark, tabSensor].forEach(t => t?.classList.remove('active'));
     [mTabWatermark, mTabSensor, mTabUnduh].forEach(t => t?.classList.remove('active'));
@@ -563,7 +625,7 @@ function setupToolbarModes() {
   }
 
   window.addEventListener('resize', () => {
-    const isMobile = window.innerWidth <= 768;
+    const isMobile = window.innerWidth <= 767;
     if (!isMobile) {
       if (exportGroup) exportGroup.style.display = 'block';
       if (mTabUnduh?.classList.contains('active')) {
@@ -982,8 +1044,12 @@ function setupAdvancedSliders() {
   const colorDots = document.querySelectorAll('.color-dot');
   colorDots.forEach(dot => {
     dot.addEventListener('click', () => {
-      colorDots.forEach(c => c.classList.remove('active'));
+      colorDots.forEach(c => {
+        c.classList.remove('active');
+        c.setAttribute('aria-pressed', 'false');
+      });
       dot.classList.add('active');
+      dot.setAttribute('aria-pressed', 'true');
       const c = dot.getAttribute('data-color') || '#C8372D';
       watermarkSettings.color = c;
       if (customInk) customInk.value = c;
@@ -992,19 +1058,60 @@ function setupAdvancedSliders() {
   });
 
   customInk?.addEventListener('input', (e) => {
-    colorDots.forEach(c => c.classList.remove('active'));
+    colorDots.forEach(c => {
+      c.classList.remove('active');
+      c.setAttribute('aria-pressed', 'false');
+    });
     watermarkSettings.color = e.target.value;
     preview.setWatermarkSettings(watermarkSettings);
   });
 
-  btnSavePreset?.addEventListener('click', () => {
-    const name = prompt('Nama preset baru:');
-    if (!name || !name.trim()) return;
+  const saveModal = document.getElementById('savePresetModal');
+  const inputPresetName = document.getElementById('inputPresetName');
+  const btnCancelSave = document.getElementById('btnCancelSavePreset');
+  const btnConfirmSave = document.getElementById('btnConfirmSavePreset');
 
+  const closeSaveModal = () => {
+    if (saveModal) saveModal.style.display = 'none';
+  };
+
+  const commitSavePreset = () => {
+    const name = inputPresetName?.value || '';
+    if (!name.trim()) {
+      showToast('Masukkan nama preset terlebih dahulu.');
+      inputPresetName?.focus();
+      return;
+    }
     const saved = saveCustomPreset(name.trim(), watermarkSettings);
+    closeSaveModal();
     if (saved) {
       renderPresetChips();
       showToast(`Preset "${saved.name}" tersimpan.`);
+    }
+  };
+
+  btnSavePreset?.addEventListener('click', () => {
+    if (saveModal) {
+      if (inputPresetName) inputPresetName.value = '';
+      saveModal.style.display = 'flex';
+      inputPresetName?.focus();
+    }
+  });
+
+  btnCancelSave?.addEventListener('click', closeSaveModal);
+  btnConfirmSave?.addEventListener('click', commitSavePreset);
+  saveModal?.addEventListener('click', (e) => {
+    if (e.target === saveModal) closeSaveModal();
+  });
+  inputPresetName?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitSavePreset();
+    }
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && saveModal && saveModal.style.display === 'flex') {
+      closeSaveModal();
     }
   });
 }
@@ -1017,7 +1124,13 @@ function setupDownloadControls() {
   const formatLabel = document.getElementById('downloadFormatLabel');
   const btnDownload = document.getElementById('btnDownloadActive');
   const btnDownloadTop = document.getElementById('btnDownloadActiveTop');
+  const btnShare = document.getElementById('btnShareActive');
   const btnBatchZip = document.getElementById('btnDownloadBatchZip');
+  const btnBatchZipCompact = document.getElementById('btnDownloadBatchZipCompact');
+
+  if (btnShare && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+    btnShare.style.display = 'inline-flex';
+  }
 
   formatBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1049,13 +1162,40 @@ function setupDownloadControls() {
     }
   }
 
+  async function executeShare() {
+    const doc = loadedDocuments[activeDocIndex];
+    if (!doc) return;
+    if (btnShare) btnShare.disabled = true;
+    showToast(`Menyiapkan ${doc.name}...`);
+
+    try {
+      const { blob, filename } = await exportDocument(doc, redactionManager, watermarkSettings, exportFormat);
+      const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+      } else {
+        triggerDownload(blob, filename);
+        showToast(`Tersimpan: ${filename}`);
+      }
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        console.error(err);
+        showToast('Gagal membagikan dokumen.');
+      }
+    } finally {
+      if (btnShare) btnShare.disabled = false;
+    }
+  }
+
   btnDownload?.addEventListener('click', executeDownload);
   btnDownloadTop?.addEventListener('click', executeDownload);
+  btnShare?.addEventListener('click', executeShare);
 
-  btnBatchZip?.addEventListener('click', async () => {
+  async function executeBatchZip() {
     if (loadedDocuments.length === 0) return;
 
-    btnBatchZip.disabled = true;
+    if (btnBatchZip) btnBatchZip.disabled = true;
+    if (btnBatchZipCompact) btnBatchZipCompact.disabled = true;
     const progressBox = document.getElementById('exportProgressBox');
     const progressBar = document.getElementById('exportProgressBar');
     const progressText = document.getElementById('exportProgressText');
@@ -1082,12 +1222,16 @@ function setupDownloadControls() {
       console.error(err);
       showToast('Gagal membuat arsip ZIP.');
     } finally {
-      btnBatchZip.disabled = false;
+      if (btnBatchZip) btnBatchZip.disabled = false;
+      if (btnBatchZipCompact) btnBatchZipCompact.disabled = false;
       setTimeout(() => {
         if (progressBox) progressBox.style.display = 'none';
       }, 3000);
     }
-  });
+  }
+
+  btnBatchZip?.addEventListener('click', executeBatchZip);
+  btnBatchZipCompact?.addEventListener('click', executeBatchZip);
 }
 
 // ==========================================
@@ -1108,16 +1252,20 @@ function resetAll() {
   const fileInput = document.getElementById('fileInput');
   if (fileInput) fileInput.value = '';
 
+  const workspace = document.getElementById('appWorkspace');
   const dropzoneCard = document.getElementById('dropzoneCard');
   const previewArea = document.getElementById('previewArea');
   const btnDownload = document.getElementById('btnDownloadActive');
   const btnDownloadTop = document.getElementById('btnDownloadActiveTop');
+  const btnShare = document.getElementById('btnShareActive');
   const docNameLabel = document.getElementById('activeDocName');
 
+  workspace?.classList.add('is-empty');
   if (dropzoneCard) dropzoneCard.style.display = 'flex';
   if (previewArea) previewArea.style.display = 'none';
   if (btnDownload) btnDownload.disabled = true;
   if (btnDownloadTop) btnDownloadTop.disabled = true;
+  if (btnShare) btnShare.disabled = true;
   if (docNameLabel) docNameLabel.textContent = '-';
 
   // Kembalikan preset dan pengaturan cap ke kondisi awal bawaan
