@@ -2,14 +2,23 @@
  * loader.js
  * Modul untuk membaca file (JPG, PNG, WEBP, PDF) sepenuhnya di memori.
  * Menggunakan createImageBitmap({ imageOrientation: 'from-image' }) agar rotasi EXIF foto HP konsisten.
- * Merender PDF per halaman menggunakan pdfjs-dist lokal.
+ * Merender PDF per halaman menggunakan pdfjs-dist lokal (lazy-loaded).
  */
 
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.mjs?url';
+let pdfjsLibPromise = null;
 
-// Set lokal worker URL tanpa CDN
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
+async function getPdfJs() {
+  if (!pdfjsLibPromise) {
+    pdfjsLibPromise = Promise.all([
+      import('pdfjs-dist'),
+      import('pdfjs-dist/build/pdf.worker.mjs?url')
+    ]).then(([pdfjsLib, workerMod]) => {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = workerMod.default;
+      return pdfjsLib;
+    });
+  }
+  return pdfjsLibPromise;
+}
 
 /**
  * Muat gambar tunggal menggunakan createImageBitmap dengan orientasi EXIF
@@ -60,6 +69,7 @@ export async function loadImageBitmap(file) {
  * @returns {Promise<Array<{ pageNumber: number, width: number, height: number, bitmap: ImageBitmap }>>}
  */
 export async function loadPdfPages(file, onProgress) {
+  const pdfjsLib = await getPdfJs();
   const arrayBuffer = await file.arrayBuffer();
   const loadingTask = pdfjsLib.getDocument({
     data: arrayBuffer,

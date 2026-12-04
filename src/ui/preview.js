@@ -45,19 +45,26 @@ export class DocumentPreview {
     this.creatingBox = null;
 
     this.onSelectionChange = null;
+    this._abortController = new AbortController();
 
     this.initEvents();
   }
 
   initEvents() {
-    this.canvas.addEventListener('pointerdown', this.handlePointerDown.bind(this));
-    window.addEventListener('pointermove', this.handlePointerMove.bind(this));
-    window.addEventListener('pointerup', this.handlePointerUp.bind(this));
-    window.addEventListener('pointercancel', this.handlePointerUp.bind(this));
+    const signal = this._abortController.signal;
+    this.canvas.addEventListener('pointerdown', this.handlePointerDown.bind(this), { signal });
+    window.addEventListener('pointermove', this.handlePointerMove.bind(this), { signal });
+    window.addEventListener('pointerup', this.handlePointerUp.bind(this), { signal });
+    window.addEventListener('pointercancel', this.handlePointerUp.bind(this), { signal });
 
     window.addEventListener('resize', () => {
       this.render();
-    });
+    }, { signal });
+  }
+
+  destroy() {
+    this._abortController.abort();
+    this.clear();
   }
 
   setDocumentPage(pageObj, fileKey, redactionManager, watermarkSettings) {

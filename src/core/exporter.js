@@ -5,8 +5,6 @@
  * Mendukung format PNG, JPG (kualitas 0.92), PDF (via pdf-lib), dan arsip ZIP (via JSZip).
  */
 
-import { PDFDocument } from 'pdf-lib';
-import JSZip from 'jszip';
 import { renderWatermark } from './watermark.js';
 import { renderRedactions } from './redact.js';
 import { createTrackedObjectURL, revokeTrackedObjectURL, clearCanvas } from './cleanup.js';
@@ -99,6 +97,7 @@ export async function exportDocument(doc, redactionManager, watermarkSettings, f
   // Kasus PDF multi-halaman atau export ke format PDF
   if (format === 'pdf' || (doc.isPdf && doc.pages.length > 1)) {
     if (onProgress) onProgress(`Memproses PDF: ${doc.name}...`);
+    const { PDFDocument } = await import('pdf-lib');
     const pdfDoc = await PDFDocument.create();
 
     for (let i = 0; i < doc.pages.length; i++) {
@@ -166,6 +165,7 @@ export async function exportDocument(doc, redactionManager, watermarkSettings, f
  * @returns {Promise<Blob>}
  */
 export async function exportBatchAsZip(docs, redactionManager, watermarkSettings, format = 'png', onProgress) {
+  const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const total = docs.length;
 

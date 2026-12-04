@@ -99,6 +99,38 @@ test('Watermark: Ukuran font dan jarak harus berbasis persentase relatif terhada
   console.log(`   Rasio tile identik: ${callsSmall.length} tile di preview vs ${callsLarge.length} tile di export`);
 });
 
+test('Watermark: Pola single, cross, dan empty-text guard', () => {
+  const createMockCtx = (sink) => ({
+    save: () => {},
+    restore: () => {},
+    translate: () => {},
+    rotate: () => {},
+    fillText: (text, x, y) => sink.push({ text, x, y }),
+    strokeText: (text, x, y) => sink.push({ text, x, y }),
+    font: '',
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    globalAlpha: 1,
+    textAlign: '',
+    textBaseline: ''
+  });
+
+  const emptyCalls = [];
+  renderWatermark(createMockCtx(emptyCalls), 800, 600, { ...DEFAULT_WATERMARK_SETTINGS, text: '   ' });
+  assert.strictEqual(emptyCalls.length, 0, 'Teks kosong tidak boleh merender watermark');
+
+  const singleCalls = [];
+  renderWatermark(createMockCtx(singleCalls), 800, 600, { ...DEFAULT_WATERMARK_SETTINGS, text: 'SAH', pattern: 'single' });
+  assert.strictEqual(singleCalls.length, 1, 'Pola single harus merender tepat 1 blok teks');
+
+  const crossCalls = [];
+  renderWatermark(createMockCtx(crossCalls), 800, 600, { ...DEFAULT_WATERMARK_SETTINGS, text: 'SAH', pattern: 'cross' });
+  assert.strictEqual(crossCalls.length, 2, 'Pola cross harus merender tepat 2 blok teks bersilang');
+
+  assert.match(getTodayFormatted(), /^\d{2}\/\d{2}\/\d{4}$/, 'Format tanggal harus DD/MM/YYYY');
+});
+
 // ===================================================
 // TEST 2: SENSOR MANUAL (REDACTION) MODEL [0..1]
 // ===================================================
