@@ -1,165 +1,13 @@
 /**
- * main.css — Apple Human Interface Guidelines Design System
- * Bersih, tenang, presisi, beraksen biru sistem (#007AFF / #0A84FF).
+ * main.css — Layout & Spesifik Area Kerja Tandain
+ * Mengimpor design tokens dan komponen dasar.
  */
 
 @import '@fontsource/inter/400.css';
 @import '@fontsource/inter/500.css';
 @import '@fontsource/inter/600.css';
-
-/* ===================================================
-   1. DESIGN TOKENS (LIGHT & DARK MODES)
-   =================================================== */
-:root {
-  /* Tipografi Apple */
-  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-
-  /* Warna Aksen Tunggal: Biru Sistem */
-  --accent: #007AFF;
-  --accent-hover: #0062CC;
-  --accent-subtle: rgba(0, 122, 255, 0.1);
-  --accent-border: rgba(0, 122, 255, 0.25);
-  --destructive: #FF3B30;
-  --destructive-hover: #D72E24;
-
-  /* Latar & Permukaan Terang (iOS / macOS Light) */
-  --bg-window: #F5F5F7;
-  --bg-surface: #FFFFFF;
-  --bg-secondary: #EFEFF4;
-  --bg-tertiary: #E5E5EA;
-  --bg-sidebar: rgba(245, 245, 247, 0.85);
-  --bg-toolbar: rgba(245, 245, 247, 0.85);
-  --bg-stage: #EBEBF0;
-
-  /* Pemisah & Garis Tepi */
-  --separator: rgba(0, 0, 0, 0.08);
-  --separator-subtle: rgba(0, 0, 0, 0.04);
-  --card-border: rgba(0, 0, 0, 0.08);
-
-  /* Teks Netral */
-  --text-primary: #1D1D1F;
-  --text-secondary: #6E6E73;
-  --text-tertiary: #8E8E93;
-  --text-on-accent: #FFFFFF;
-
-  /* Kontrol UI */
-  --slider-track: rgba(120, 120, 128, 0.2);
-  --segmented-bg: rgba(118, 118, 128, 0.12);
-  --segmented-active: #FFFFFF;
-  --toast-bg: rgba(30, 30, 32, 0.85);
-  --toast-text: #FFFFFF;
-
-  /* Radius Konsisten Apple */
-  --radius-sm: 6px;
-  --radius-control: 10px;
-  --radius-card: 14px;
-  --radius-pill: 999px;
-
-  /* Bayangan Halus Satu Tingkat */
-  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-popover: 0 12px 28px rgba(0, 0, 0, 0.12);
-}
-
-/* Otomatis Mengikuti prefers-color-scheme: dark */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --accent: #0A84FF;
-    --accent-hover: #409CFF;
-    --accent-subtle: rgba(10, 132, 255, 0.15);
-    --accent-border: rgba(10, 132, 255, 0.3);
-    --destructive: #FF453A;
-    --destructive-hover: #FF6961;
-
-    --bg-window: #000000;
-    --bg-surface: #2C2C2E;
-    --bg-secondary: #3A3A3C;
-    --bg-tertiary: #48484A;
-    --bg-sidebar: rgba(28, 28, 30, 0.85);
-    --bg-toolbar: rgba(28, 28, 30, 0.85);
-    --bg-stage: #111215;
-
-    --separator: rgba(255, 255, 255, 0.12);
-    --separator-subtle: rgba(255, 255, 255, 0.06);
-    --card-border: rgba(255, 255, 255, 0.1);
-
-    --text-primary: #F5F5F7;
-    --text-secondary: #98989D;
-    --text-tertiary: #636366;
-
-    --slider-track: rgba(120, 120, 128, 0.35);
-    --segmented-bg: rgba(118, 118, 128, 0.24);
-    --segmented-active: #636366;
-    --toast-bg: rgba(50, 50, 54, 0.85);
-
-    --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3);
-    --shadow-popover: 0 12px 28px rgba(0, 0, 0, 0.45);
-  }
-}
-
-/* Override Manual Gelap via data-theme="dark" */
-[data-theme="dark"] {
-  --accent: #0A84FF;
-  --accent-hover: #409CFF;
-  --accent-subtle: rgba(10, 132, 255, 0.15);
-  --accent-border: rgba(10, 132, 255, 0.3);
-  --destructive: #FF453A;
-  --destructive-hover: #FF6961;
-
-  --bg-window: #000000;
-  --bg-surface: #2C2C2E;
-  --bg-secondary: #3A3A3C;
-  --bg-tertiary: #48484A;
-  --bg-sidebar: rgba(28, 28, 30, 0.85);
-  --bg-toolbar: rgba(28, 28, 30, 0.85);
-  --bg-stage: #111215;
-
-  --separator: rgba(255, 255, 255, 0.12);
-  --separator-subtle: rgba(255, 255, 255, 0.06);
-  --card-border: rgba(255, 255, 255, 0.1);
-
-  --text-primary: #F5F5F7;
-  --text-secondary: #98989D;
-  --text-tertiary: #636366;
-
-  --slider-track: rgba(120, 120, 128, 0.35);
-  --segmented-bg: rgba(118, 118, 128, 0.24);
-  --segmented-active: #636366;
-  --toast-bg: rgba(50, 50, 54, 0.85);
-}
-
-/* Override Manual Terang via data-theme="light" */
-[data-theme="light"] {
-  --accent: #007AFF;
-  --accent-hover: #0062CC;
-  --accent-subtle: rgba(0, 122, 255, 0.1);
-  --accent-border: rgba(0, 122, 255, 0.25);
-  --destructive: #FF3B30;
-  --destructive-hover: #D72E24;
-
-  --bg-window: #F5F5F7;
-  --bg-surface: #FFFFFF;
-  --bg-secondary: #EFEFF4;
-  --bg-tertiary: #E5E5EA;
-  --bg-sidebar: rgba(245, 245, 247, 0.85);
-  --bg-toolbar: rgba(245, 245, 247, 0.85);
-  --bg-stage: #EBEBF0;
-
-  --separator: rgba(0, 0, 0, 0.08);
-  --separator-subtle: rgba(0, 0, 0, 0.04);
-  --card-border: rgba(0, 0, 0, 0.08);
-
-  --text-primary: #1D1D1F;
-  --text-secondary: #6E6E73;
-  --text-tertiary: #8E8E93;
-
-  --slider-track: rgba(120, 120, 128, 0.2);
-  --segmented-bg: rgba(118, 118, 128, 0.12);
-  --segmented-active: #FFFFFF;
-  --toast-bg: rgba(30, 30, 32, 0.85);
-}
+@import './tokens.css';
+@import './components.css';
 
 /* ===================================================
    2. RESET & BASE TYPOGRAPHY
@@ -290,7 +138,7 @@ button, input, textarea, select {
   border: 1px solid var(--card-border);
   border-radius: var(--radius-card);
   padding: 14px 16px;
-  box-shadow: var(--shadow-popover);
+  box-shadow: var(--shadow-lg);
   z-index: 100;
   display: none;
   animation: popoverFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
@@ -509,26 +357,6 @@ button, input, textarea, select {
   padding: 0;
 }
 
-/* Keadaan Kosong (Dropzone Polos ala Apple) */
-.empty-dropzone {
-  width: 100%;
-  max-width: 440px;
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-card);
-  padding: 40px 28px;
-  text-align: center;
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-card);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  cursor: pointer;
-  margin: auto;
-}
-
-.empty-dropzone:hover, .empty-dropzone.drag-over {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-subtle), var(--shadow-popover);
-}
-
 .dropzone-box {
   display: flex;
   flex-direction: column;
@@ -583,7 +411,7 @@ button, input, textarea, select {
   background: var(--bg-surface);
   padding: 4px;
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-md);
   border: 1px solid var(--card-border);
 }
 
@@ -662,7 +490,7 @@ button, input, textarea, select {
   background: var(--bg-surface);
   padding: 4px 10px;
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-popover);
+  box-shadow: var(--shadow-lg);
   border: 1px solid var(--card-border);
   display: flex;
   align-items: center;
@@ -686,7 +514,7 @@ button, input, textarea, select {
   bottom: 16px;
   background: var(--bg-surface);
   border: 1px solid var(--card-border);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-md);
   padding: 4px 12px;
   border-radius: var(--radius-pill);
   display: flex;
@@ -873,49 +701,6 @@ button, input, textarea, select {
   padding: 9px 14px;
 }
 
-/* ===================================================
-   6. ATOM KOMPONEN (SEGMENTED, SLIDER, SWITCH, BUTTONS)
-   =================================================== */
-
-/* SEGMENTED CONTROL */
-.segmented-control {
-  display: flex;
-  background: var(--segmented-bg);
-  padding: 2px;
-  border-radius: var(--radius-sm);
-  user-select: none;
-}
-
-.segmented-control.sm {
-  border-radius: var(--radius-sm);
-}
-
-.seg-btn {
-  flex: 1;
-  padding: 5px 12px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  background: transparent;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.seg-btn:hover:not(.active) {
-  color: var(--text-primary);
-}
-
-.seg-btn.active {
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-
 /* PRESET SEGMENTED GRID */
 .preset-segmented-grid {
   display: grid;
@@ -944,89 +729,6 @@ button, input, textarea, select {
   color: var(--accent);
   font-weight: 600;
   background: var(--accent-subtle);
-}
-
-/* SLIDER iOS STYLE */
-.ios-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 4px;
-  background: var(--slider-track);
-  border-radius: 2px;
-  outline: none;
-  cursor: pointer;
-}
-
-.ios-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2), 0 0 1px rgba(0, 0, 0, 0.25);
-  cursor: pointer;
-  transition: transform 0.12s ease;
-}
-
-.ios-slider::-webkit-slider-thumb:active {
-  transform: scale(1.1);
-}
-
-.ios-slider::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  border: none;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2), 0 0 1px rgba(0, 0, 0, 0.25);
-  cursor: pointer;
-}
-
-/* TOGGLE SWITCH iOS STYLE */
-.ios-switch {
-  position: relative;
-  display: inline-block;
-  width: 44px;
-  height: 26px;
-  flex-shrink: 0;
-}
-
-.ios-switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.switch-slider {
-  position: absolute;
-  inset: 0;
-  cursor: pointer;
-  background-color: var(--slider-track);
-  border-radius: 26px;
-  transition: background-color 0.25s ease;
-}
-
-.switch-slider::before {
-  position: absolute;
-  content: "";
-  height: 22px;
-  width: 22px;
-  left: 2px;
-  bottom: 2px;
-  background-color: #FFFFFF;
-  border-radius: 50%;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.ios-switch input:checked + .switch-slider {
-  background-color: var(--accent);
-}
-
-.ios-switch input:checked + .switch-slider::before {
-  transform: translateX(18px);
 }
 
 /* PALET WARNA TEKS */
@@ -1062,117 +764,6 @@ button, input, textarea, select {
   cursor: pointer;
   background: transparent;
   padding: 0;
-}
-
-/* TOMBOL BUTTON STYLES */
-.btn-filled {
-  height: 36px;
-  padding: 0 20px;
-  background: var(--accent);
-  color: var(--text-on-accent);
-  border: none;
-  border-radius: var(--radius-control);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: background-color 0.15s ease;
-}
-
-.btn-filled:hover {
-  background: var(--accent-hover);
-}
-
-.btn-filled-sm {
-  height: 30px;
-  padding: 0 12px;
-  background: var(--accent);
-  color: var(--text-on-accent);
-  border: none;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  transition: opacity 0.15s ease;
-}
-
-.btn-filled-sm:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.btn-filled-lg {
-  width: 100%;
-  height: 42px;
-  background: var(--accent);
-  color: var(--text-on-accent);
-  border: none;
-  border-radius: var(--radius-control);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.15s ease;
-}
-
-.btn-filled-lg:hover:not(:disabled) {
-  background: var(--accent-hover);
-}
-
-.btn-filled-lg:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.btn-tinted-full {
-  width: 100%;
-  height: 34px;
-  background: var(--accent-subtle);
-  color: var(--accent);
-  border: none;
-  border-radius: var(--radius-control);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: background-color 0.12s ease;
-}
-
-.btn-tinted-full:hover {
-  background: rgba(0, 122, 255, 0.16);
-}
-
-.btn-plain {
-  background: transparent;
-  border: none;
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.btn-plain:hover {
-  text-decoration: underline;
-}
-
-.btn-plain-sm {
-  background: transparent;
-  border: none;
-  color: var(--accent);
-  font-size: 12px;
-  cursor: pointer;
-  text-align: center;
 }
 
 .download-btn-wrap {
@@ -1246,102 +837,6 @@ button, input, textarea, select {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-}
-
-/* ===================================================
-   8. MODAL ALERT (iOS STYLE ALERT DIALOG)
-   =================================================== */
-.ios-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  animation: modalFadeIn 0.18s ease-out;
-}
-
-.ios-alert {
-  width: 270px;
-  background: var(--bg-surface);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2);
-  text-align: center;
-  animation: alertPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.alert-content {
-  padding: 20px 16px 16px;
-}
-
-.alert-title {
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 4px;
-}
-
-.alert-desc {
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.4;
-}
-
-.alert-actions {
-  display: flex;
-  border-top: 0.5px solid var(--separator);
-}
-
-.alert-btn {
-  flex: 1;
-  height: 44px;
-  background: transparent;
-  border: none;
-  font-size: 17px;
-  cursor: pointer;
-}
-
-.alert-btn.cancel {
-  color: var(--accent);
-  font-weight: 400;
-  border-right: 0.5px solid var(--separator);
-}
-
-.alert-btn.destructive {
-  color: var(--destructive);
-  font-weight: 600;
-}
-
-/* ===================================================
-   9. TOAST NOTIFIKASI
-   =================================================== */
-.toast-stack {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  z-index: 999;
-  pointer-events: none;
-}
-
-.toast {
-  padding: 8px 18px;
-  background: var(--toast-bg);
-  color: var(--toast-text);
-  font-size: 13px;
-  font-weight: 500;
-  border-radius: var(--radius-pill);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
-  animation: toastSlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ===================================================

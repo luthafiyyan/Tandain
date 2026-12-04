@@ -1,0 +1,510 @@
+/**
+ * components.css — Komponen Dasar Design System Tandain
+ * Button, SegmentedControl, Slider, Input, Switch, Dropzone, Sheet/Modal, Toast.
+ * Seluruh komponen mendukung state: hover, focus-visible, active, disabled.
+ */
+
+/* ===================================================
+   BUTTONS
+   =================================================== */
+.btn-filled,
+.btn-filled-sm,
+.btn-filled-lg {
+  background: var(--accent-fill);
+  color: var(--text-on-accent);
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  transition: background-color var(--duration-fast) ease, transform var(--duration-fast) ease, opacity var(--duration-fast) ease;
+}
+
+.btn-filled {
+  height: 38px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-control);
+  font-size: var(--text-md);
+}
+
+.btn-filled-sm {
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+}
+
+.btn-filled-lg {
+  width: 100%;
+  height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  font-size: var(--text-lg);
+}
+
+.btn-filled:hover:not(:disabled),
+.btn-filled-sm:hover:not(:disabled),
+.btn-filled-lg:hover:not(:disabled) {
+  background: var(--accent-fill-hover);
+}
+
+.btn-filled:active:not(:disabled),
+.btn-filled-sm:active:not(:disabled),
+.btn-filled-lg:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn-filled:disabled,
+.btn-filled-sm:disabled,
+.btn-filled-lg:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.btn-tinted,
+.btn-tinted-full {
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border: none;
+  border-radius: var(--radius-control);
+  font-size: var(--text-base);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  transition: background-color var(--duration-fast) ease, transform var(--duration-fast) ease;
+}
+
+.btn-tinted-full {
+  width: 100%;
+  height: 36px;
+}
+
+.btn-tinted {
+  height: 36px;
+  padding: 0 var(--space-4);
+}
+
+.btn-tinted:hover:not(:disabled),
+.btn-tinted-full:hover:not(:disabled) {
+  background: var(--accent-border);
+}
+
+.btn-tinted:active:not(:disabled),
+.btn-tinted-full:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn-tinted:disabled,
+.btn-tinted-full:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.btn-plain {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: var(--text-base);
+  font-weight: 500;
+  cursor: pointer;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.btn-plain:hover:not(:disabled) {
+  background: var(--accent-subtle);
+  text-decoration: none;
+}
+
+.btn-plain:active:not(:disabled) {
+  opacity: 0.75;
+}
+
+.btn-plain:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.btn-plain-sm {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.btn-plain-sm:hover:not(:disabled) {
+  background: var(--accent-subtle);
+}
+
+/* ===================================================
+   SEGMENTED CONTROL
+   =================================================== */
+.segmented-control {
+  display: flex;
+  background: var(--segmented-bg);
+  padding: 2px;
+  border-radius: 8px;
+  user-select: none;
+  gap: 2px;
+}
+
+.segmented-control.sm {
+  border-radius: 7px;
+}
+
+.seg-btn {
+  flex: 1;
+  padding: 5px var(--space-3);
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.seg-btn:hover:not(.active):not(:disabled) {
+  color: var(--text-primary);
+}
+
+.seg-btn:active:not(:disabled) {
+  opacity: 0.8;
+}
+
+.seg-btn.active {
+  background: var(--segmented-active);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.seg-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* ===================================================
+   SLIDER
+   =================================================== */
+.ios-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--slider-track);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.ios-slider:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.ios-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22), 0 0 1px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform var(--duration-fast) ease;
+}
+
+.ios-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.06);
+}
+
+.ios-slider::-webkit-slider-thumb:active {
+  transform: scale(1.12);
+}
+
+.ios-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: none;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22), 0 0 1px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.ios-slider:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ===================================================
+   INPUT & TEXTAREA
+   =================================================== */
+.ios-input,
+.ios-textarea {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--text-md);
+  line-height: 1.45;
+  outline: none;
+  border-radius: var(--radius-sm);
+  transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+}
+
+.ios-input {
+  height: 38px;
+  padding: 0 var(--space-3);
+  background: var(--bg-secondary);
+  border-color: var(--separator);
+}
+
+.ios-input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.ios-textarea {
+  resize: vertical;
+  min-height: 50px;
+}
+
+.ios-textarea:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.ios-input::placeholder,
+.ios-textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+.ios-input:disabled,
+.ios-textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ===================================================
+   TOGGLE SWITCH (Dukungan Keyboard Focus Ring)
+   =================================================== */
+.ios-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.ios-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.switch-slider {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background-color: var(--slider-track);
+  border-radius: var(--radius-pill);
+  transition: background-color var(--duration-normal) ease, box-shadow var(--duration-fast) ease;
+}
+
+.switch-slider::before {
+  position: absolute;
+  content: "";
+  height: 22px;
+  width: 22px;
+  left: 2px;
+  bottom: 2px;
+  background-color: #FFFFFF;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+  transition: transform var(--duration-normal) var(--ease-apple);
+}
+
+.ios-switch input:hover + .switch-slider {
+  filter: brightness(0.95);
+}
+
+.ios-switch input:focus-visible + .switch-slider {
+  box-shadow: var(--focus-ring);
+}
+
+.ios-switch input:checked + .switch-slider {
+  background-color: var(--accent-fill);
+}
+
+.ios-switch input:checked + .switch-slider::before {
+  transform: translateX(18px);
+}
+
+.ios-switch input:disabled + .switch-slider {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ===================================================
+   DROPZONE
+   =================================================== */
+.empty-dropzone {
+  width: 100%;
+  max-width: 440px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-10) var(--space-6);
+  text-align: center;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+  transition: border-color var(--duration-normal) var(--ease-apple), box-shadow var(--duration-normal) var(--ease-apple), transform var(--duration-fast) ease;
+  cursor: pointer;
+  margin: auto;
+}
+
+.empty-dropzone:hover,
+.empty-dropzone.drag-over {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring), var(--shadow-lg);
+}
+
+.empty-dropzone:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring), var(--shadow-md);
+}
+
+/* ===================================================
+   MODAL / ALERT DIALOG
+   =================================================== */
+.ios-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.44);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  z-index: 1000;
+  animation: modalFadeIn var(--duration-fast) ease-out;
+}
+
+.ios-alert {
+  width: 100%;
+  max-width: 290px;
+  background: var(--bg-surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: alertPopIn var(--duration-normal) var(--ease-apple);
+}
+
+.alert-content {
+  padding: var(--space-5) var(--space-4) var(--space-4);
+}
+
+.alert-title {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--space-1);
+}
+
+.alert-desc {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-bottom: var(--space-2);
+}
+
+.alert-actions {
+  display: flex;
+  border-top: 0.5px solid var(--separator);
+}
+
+.alert-btn {
+  flex: 1;
+  height: 44px;
+  background: transparent;
+  border: none;
+  font-size: var(--text-xl);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease;
+}
+
+.alert-btn:hover {
+  background: var(--bg-secondary);
+}
+
+.alert-btn:active {
+  background: var(--bg-tertiary);
+}
+
+.alert-btn.cancel {
+  color: var(--accent);
+  font-weight: 400;
+  border-right: 0.5px solid var(--separator);
+}
+
+.alert-btn.destructive {
+  color: var(--destructive);
+  font-weight: 600;
+}
+
+.alert-btn.primary {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ===================================================
+   TOAST NOTIFIKASI
+   =================================================== */
+.toast-stack {
+  position: fixed;
+  bottom: var(--space-6);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  z-index: 999;
+  pointer-events: none;
+  max-width: calc(100vw - 32px);
+}
+
+.toast {
+  padding: var(--space-2) var(--space-4);
+  background: var(--toast-bg);
+  color: var(--toast-text);
+  font-size: var(--text-base);
+  font-weight: 500;
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: toastSlideUp var(--duration-normal) var(--ease-apple);
+}
