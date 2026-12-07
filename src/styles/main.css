@@ -225,7 +225,7 @@ button, input, textarea, select {
    =================================================== */
 .app-workspace {
   display: grid;
-  grid-template-columns: 240px 1fr 320px;
+  grid-template-columns: 240px minmax(0, 1fr) 320px;
   height: calc(100vh - 52px - 28px);
   width: 100%;
   overflow: hidden;
@@ -298,6 +298,7 @@ button, input, textarea, select {
 .doc-list-scroll {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0 8px;
   display: flex;
   flex-direction: column;
@@ -401,7 +402,9 @@ button, input, textarea, select {
 .dropzone-title {
   font-size: 20px;
   font-weight: 600;
+  line-height: 1.25;
   letter-spacing: -0.015em;
+  text-wrap: balance;
   color: var(--text-primary);
   margin-bottom: 6px;
 }
@@ -410,14 +413,16 @@ button, input, textarea, select {
   font-size: 14px;
   color: var(--text-secondary);
   margin-bottom: 8px;
-  line-height: 1.4;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .dropzone-privacy {
   font-size: 12px;
   color: var(--text-tertiary);
   margin-bottom: 24px;
-  line-height: 1.4;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .dropzone-actions {
@@ -467,14 +472,15 @@ button, input, textarea, select {
 .stage-sensor-btn {
   font-weight: 500;
   padding: 5px 12px;
-  border-radius: 5px;
-  transition: all 0.15s ease;
+  border-radius: 6px;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-fast) ease-out, color var(--duration-fast) ease-out;
 }
 
 .stage-sensor-btn.active {
-  background: var(--accent);
-  color: #FFFFFF;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  background: var(--accent-fill);
+  color: var(--text-on-accent);
+  box-shadow: var(--shadow-sm);
 }
 
 .stage-bar-actions {
@@ -545,9 +551,15 @@ button, input, textarea, select {
 #previewCanvas {
   display: block;
   border-radius: 4px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+  box-shadow: var(--shadow-lg);
   touch-action: none;
   user-select: none;
+}
+
+[data-theme="dark"] #previewCanvas {
+  outline-color: oklch(1 0 0 / 0.1);
 }
 
 /* Callout Kotak Sensor Terpilih */
@@ -620,6 +632,7 @@ button, input, textarea, select {
 .inspector-scroll {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -1010,13 +1023,13 @@ button, input, textarea, select {
 }
 
 @keyframes alertPopIn {
-  from { opacity: 0; transform: scale(1.08); }
+  from { opacity: 0; transform: scale(0.97); }
   to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes popoverFadeIn {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 @keyframes toastSlideUp {
@@ -1038,14 +1051,14 @@ button, input, textarea, select {
 /* 1. Large Desktop (min-width: 1201px) */
 @media (min-width: 1201px) {
   .app-workspace {
-    grid-template-columns: 240px 1fr 320px;
+    grid-template-columns: 240px minmax(0, 1fr) 320px;
   }
 }
 
 /* 2. Standard Desktop & Laptop (1025px - 1200px) */
 @media (max-width: 1200px) and (min-width: 1025px) {
   .app-workspace {
-    grid-template-columns: 220px 1fr 300px;
+    grid-template-columns: 220px minmax(0, 1fr) 300px;
   }
 }
 
@@ -1056,7 +1069,7 @@ button, input, textarea, select {
   }
 
   .app-workspace {
-    grid-template-columns: 190px 1fr 280px;
+    grid-template-columns: 190px minmax(0, 1fr) 280px;
   }
 }
 
@@ -1069,8 +1082,8 @@ button, input, textarea, select {
   /* 2-Pane Layout di Tablet Portrait: Stage luas (~500px+) + Inspector (280px) */
   .app-workspace {
     display: grid;
-    grid-template-columns: 1fr 280px;
-    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-rows: auto minmax(0, 1fr);
     height: calc(100vh - 52px - 28px);
     overflow: hidden;
   }
@@ -1115,6 +1128,30 @@ button, input, textarea, select {
     padding: 4px 10px;
     font-size: 12px;
     height: 32px;
+  }
+
+  .stage-floating-bar {
+    max-width: calc(100% - 16px);
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: var(--radius-card);
+    gap: 4px;
+    padding: 3px 6px;
+  }
+
+  .stage-floating-bar .seg-btn {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  .app-inspector .segmented-control.sm .seg-btn {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+
+  .app-inspector .action-row-between .btn-plain {
+    white-space: nowrap;
+    font-size: 12px;
   }
 }
 
@@ -1409,6 +1446,13 @@ button, input, textarea, select {
 
   .list-row {
     min-height: 44px;
+  }
+
+  /* Mencegah auto-zoom di iOS Safari saat mengetik */
+  .ios-input,
+  .ios-textarea,
+  .purpose-inline-input {
+    font-size: 16px;
   }
 
   /* Tombol unduh penuh di mobile */
