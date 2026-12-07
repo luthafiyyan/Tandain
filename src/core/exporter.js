@@ -91,8 +91,9 @@ function getBaseName(filename) {
  * @param {(progressText: string) => void} [onProgress]
  * @returns {Promise<{ blob: Blob, filename: string }>}
  */
-export async function exportDocument(doc, redactionManager, watermarkSettings, format = 'png', onProgress) {
+export async function exportDocument(doc, redactionManager, watermarkSettings, format = 'png', onProgress, options = {}) {
   const baseName = getBaseName(doc.name);
+  const jpgQuality = typeof options.jpgQuality === 'number' ? Math.max(0.3, Math.min(1, options.jpgQuality)) : 0.92;
 
   // Kasus PDF multi-halaman atau export ke format PDF
   if (format === 'pdf' || (doc.isPdf && doc.pages.length > 1)) {
@@ -144,7 +145,7 @@ export async function exportDocument(doc, redactionManager, watermarkSettings, f
   let filename;
 
   if (format === 'jpg') {
-    resultBlob = await canvasToBlob(fullCanvas, 'image/jpeg', 0.92);
+    resultBlob = await canvasToBlob(fullCanvas, 'image/jpeg', jpgQuality);
     filename = `${baseName}_watermarked.jpg`;
   } else {
     resultBlob = await canvasToBlob(fullCanvas, 'image/png');
@@ -164,7 +165,7 @@ export async function exportDocument(doc, redactionManager, watermarkSettings, f
  * @param {(progressText: string, percent: number) => void} [onProgress]
  * @returns {Promise<Blob>}
  */
-export async function exportBatchAsZip(docs, redactionManager, watermarkSettings, format = 'png', onProgress) {
+export async function exportBatchAsZip(docs, redactionManager, watermarkSettings, format = 'png', onProgress, options = {}) {
   const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const total = docs.length;
@@ -176,7 +177,7 @@ export async function exportBatchAsZip(docs, redactionManager, watermarkSettings
       onProgress(`Memproses (${i + 1}/${total}): ${doc.name}`, p);
     }
 
-    const { blob, filename } = await exportDocument(doc, redactionManager, watermarkSettings, format);
+    const { blob, filename } = await exportDocument(doc, redactionManager, watermarkSettings, format, undefined, options);
     zip.file(filename, blob);
   }
 

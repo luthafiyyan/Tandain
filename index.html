@@ -54,7 +54,8 @@
     <div class="toolbar-right">
       <!-- Toggle Tema (Terang / Gelap) -->
       <button id="btnToggleTheme" class="toolbar-icon-btn" title="Ganti Tema" aria-label="Ganti Tema">
-        <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="display: none;" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
 
       <!-- Tombol Atur Ulang -->
@@ -116,6 +117,7 @@
             <button id="btnBrowseFile" type="button" class="btn-filled">Pilih Berkas</button>
             <button id="btnSampleDoc" type="button" class="btn-plain">Coba dengan contoh dokumen</button>
           </div>
+          <p class="dropzone-steps">1. Pilih berkas &middot; 2. Atur watermark &amp; sensor &middot; 3. Unduh tanpa metadata</p>
           <input type="file" id="fileInput" multiple accept="image/jpeg,image/png,image/webp,application/pdf" style="display: none;" />
         </div>
       </div>
@@ -152,10 +154,11 @@
 
             <!-- Zoom -->
             <button id="btnZoomOut" class="btn-icon-subtle" title="Perkecil (-)" aria-label="Perkecil">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
+            <button id="btnZoomReset" class="zoom-reset-btn tabular" title="Reset Zoom ke 100%" aria-label="Reset zoom ke 100%">100%</button>
             <button id="btnZoomIn" class="btn-icon-subtle" title="Perbesar (+)" aria-label="Perbesar">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
           </div>
         </div>
@@ -215,6 +218,10 @@
           <div class="inset-group">
             <div class="inset-header">TEKS WATERMARK</div>
             <div class="inset-card">
+              <div class="list-row purpose-row">
+                <label for="inputPurpose" class="row-label-sub">Keperluan</label>
+                <input type="text" id="inputPurpose" class="purpose-inline-input" maxlength="60" placeholder="Misal: Bank BCA, HRD..." autocomplete="off" />
+              </div>
               <div class="list-row text-field-row">
                 <textarea id="inputWatermarkText" class="ios-textarea" rows="2" placeholder="Ketik teks watermark..."></textarea>
               </div>
@@ -367,7 +374,10 @@
           </div>
 
           <div class="inset-group">
-            <div class="inset-header">AREA SENSOR AKTIF</div>
+            <div class="inset-header-row">
+              <span class="inset-header">AREA SENSOR AKTIF</span>
+              <button type="button" id="btnClearAllBoxes" class="btn-plain-sm destructive-text" style="display: none;">Hapus semua</button>
+            </div>
             <div class="inset-card">
               <div id="sensorBoxListEmpty" class="list-row text-secondary">
                 <span>Belum ada area sensor</span>
@@ -385,10 +395,24 @@
             <div class="list-row">
               <span class="row-label">Format</span>
               <div class="segmented-control sm">
-                <button class="format-btn seg-btn active" data-format="png">PNG</button>
-                <button class="format-btn seg-btn" data-format="jpg">JPG</button>
-                <button class="format-btn seg-btn" data-format="pdf">PDF</button>
+                <button type="button" class="format-btn seg-btn active" data-format="png">PNG</button>
+                <button type="button" class="format-btn seg-btn" data-format="jpg">JPG</button>
+                <button type="button" class="format-btn seg-btn" data-format="pdf">PDF</button>
               </div>
+            </div>
+
+            <!-- Kualitas JPG (Muncul saat JPG dipilih) -->
+            <div id="jpgQualityRow" class="list-row" style="display: none;">
+              <span class="row-label">Kualitas</span>
+              <div class="segmented-control sm">
+                <button type="button" class="quality-btn seg-btn active" data-quality="0.92">Tinggi</button>
+                <button type="button" class="quality-btn seg-btn" data-quality="0.75">Sedang</button>
+                <button type="button" class="quality-btn seg-btn" data-quality="0.55">Ringkas</button>
+              </div>
+            </div>
+
+            <div class="list-row format-hint-row">
+              <span id="formatHintText" class="format-hint">Tajam tanpa kompresi. Metadata EXIF otomatis dihapus.</span>
             </div>
 
             <!-- Nama Dokumen Aktif -->

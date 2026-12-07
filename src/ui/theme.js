@@ -7,12 +7,23 @@
 
 const THEME_KEY = 'tandain_theme';
 
+function updateThemeIcon(theme) {
+  const sunIcon = document.getElementById('themeIconSun');
+  const moonIcon = document.getElementById('themeIconMoon');
+  const btn = document.getElementById('btnToggleTheme');
+  const isDark = theme === 'dark';
+  if (sunIcon) sunIcon.style.display = isDark ? 'block' : 'none';
+  if (moonIcon) moonIcon.style.display = isDark ? 'none' : 'block';
+  if (btn) btn.setAttribute('title', isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap');
+}
+
 function applyThemeToDom(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
   if (metaThemeColor) {
     metaThemeColor.setAttribute('content', theme === 'dark' ? '#1C1C1E' : '#F5F5F7');
   }
+  updateThemeIcon(theme);
 }
 
 export function initTheme() {

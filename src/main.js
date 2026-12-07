@@ -28,6 +28,7 @@ let watermarkSettings = {
 };
 let redactionManager = new RedactionManager();
 let exportFormat = 'png';
+let jpgQuality = 0.92;
 let preview = null;
 let currentZoom = 1.0;
 
@@ -552,14 +553,40 @@ function setupStageToolbar() {
     }
   });
 
+  const btnZoomReset = document.getElementById('btnZoomReset');
+  const updateZoomLabel = () => {
+    if (btnZoomReset) btnZoomReset.textContent = `${Math.round(currentZoom * 100)}%`;
+  };
+
   btnZoomIn?.addEventListener('click', () => {
-    currentZoom = Math.min(2.5, currentZoom + 0.2);
+    currentZoom = Math.min(2.5, Math.round((currentZoom + 0.2) * 10) / 10);
     preview.setZoom(currentZoom);
+    updateZoomLabel();
   });
 
   btnZoomOut?.addEventListener('click', () => {
-    currentZoom = Math.max(0.6, currentZoom - 0.2);
+    currentZoom = Math.max(0.6, Math.round((currentZoom - 0.2) * 10) / 10);
     preview.setZoom(currentZoom);
+    updateZoomLabel();
+  });
+
+  btnZoomReset?.addEventListener('click', () => {
+    currentZoom = 1.0;
+    preview.setZoom(currentZoom);
+    updateZoomLabel();
+  });
+
+  const btnClearAllBoxes = document.getElementById('btnClearAllBoxes');
+  btnClearAllBoxes?.addEventListener('click', () => {
+    const doc = loadedDocuments[activeDocIndex];
+    if (!doc) return;
+    const fileKey = `${doc.id}_p${doc.activePageIndex}`;
+    redactionManager.clearAllBoxes(fileKey);
+    preview.render();
+    preview.onSelectionChange(null);
+    updateSensorList();
+    updateUndoRedoButtons();
+    showToast('Semua kotak sensor dihapus.');
   });
 }
 
@@ -593,10 +620,13 @@ function updateSensorList() {
   const doc = loadedDocuments[activeDocIndex];
   const listTable = document.getElementById('sensorChips');
   const emptyState = document.getElementById('sensorBoxListEmpty');
+  const btnClearAll = document.getElementById('btnClearAllBoxes');
   if (!doc || !listTable) return;
 
   const fileKey = `${doc.id}_p${doc.activePageIndex}`;
   const boxes = redactionManager.getBoxes(fileKey);
+
+  if (btnClearAll) btnClearAll.style.display = boxes.length > 0 ? 'inline-block' : 'none';
 
   if (boxes.length === 0) {
     if (emptyState) emptyState.style.display = 'flex';
@@ -694,8 +724,21 @@ function setupControlPanel() {
     if (inputText) inputText.value = watermarkSettings.text;
   }
 
+  const inputPurpose = document.getElementById('inputPurpose');
+
+  inputPurpose?.addEventListener('input', (e) => {
+    const raw = e.target.value.trim();
+    if (!raw) return;
+    const formatted = `HANYA UNTUK ${raw.toUpperCase()} - ${getTodayFormatted()}`;
+    if (inputText) inputText.value = formatted;
+    watermarkSettings.text = formatted;
+    clearActivePresetHighlight();
+    preview.setWatermarkSettings(watermarkSettings);
+  });
+
   inputText?.addEventListener('input', (e) => {
     watermarkSettings.text = e.target.value;
+    if (inputPurpose) inputPurpose.value = '';
     clearActivePresetHighlight();
     preview.setWatermarkSettings(watermarkSettings);
   });
@@ -717,6 +760,7 @@ function setupControlPanel() {
   btnClearText?.addEventListener('click', () => {
     if (inputText) {
       inputText.value = '';
+      if (inputPurpose) inputPurpose.value = '';
       watermarkSettings.text = '';
       clearActivePresetHighlight();
       preview.setWatermarkSettings(watermarkSettings);
@@ -1040,12 +1084,21 @@ function setupAdvancedSliders() {
 // ==========================================
 function setupDownloadControls() {
   const formatBtns = document.querySelectorAll('.format-btn');
+  const qualityBtns = document.querySelectorAll('.quality-btn');
+  const jpgQualityRow = document.getElementById('jpgQualityRow');
+  const formatHintText = document.getElementById('formatHintText');
   const formatLabel = document.getElementById('downloadFormatLabel');
   const btnDownload = document.getElementById('btnDownloadActive');
   const btnDownloadTop = document.getElementById('btnDownloadActiveTop');
   const btnShare = document.getElementById('btnShareActive');
   const btnBatchZip = document.getElementById('btnDownloadBatchZip');
   const btnBatchZipCompact = document.getElementById('btnDownloadBatchZipCompact');
+
+  const FORMAT_HINTS = {
+    png: 'Tajam tanpa kompresi. Metadata EXIF otomatis dihapus.',
+    jpg: 'Ukuran berkas lebih kecil, cocok untuk batas unggah formulir online.',
+    pdf: 'Siap cetak dan gabung multi-halaman. Seluruh teks diratakan (flattened).'
+  };
 
   if (btnShare && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
     btnShare.style.display = 'inline-flex';
@@ -1057,6 +1110,16 @@ function setupDownloadControls() {
       btn.classList.add('active');
       exportFormat = btn.getAttribute('data-format') || 'png';
       if (formatLabel) formatLabel.textContent = exportFormat.toUpperCase();
+      if (jpgQualityRow) jpgQualityRow.style.display = exportFormat === 'jpg' ? 'flex' : 'none';
+      if (formatHintText) formatHintText.textContent = FORMAT_HINTS[exportFormat] || FORMAT_HINTS.png;
+    });
+  });
+
+  qualityBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      qualityBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      jpgQuality = parseFloat(btn.getAttribute('data-quality')) || 0.92;
     });
   });
 
@@ -1069,7 +1132,7 @@ function setupDownloadControls() {
     showToast(`Memproses ${doc.name}...`);
 
     try {
-      const { blob, filename } = await exportDocument(doc, redactionManager, watermarkSettings, exportFormat);
+      const { blob, filename } = await exportDocument(doc, redactionManager, watermarkSettings, exportFormat, undefined, { jpgQuality });
       triggerDownload(blob, filename);
       showToast(`Tersimpan: ${filename}`);
     } catch (err) {
@@ -1088,7 +1151,7 @@ function setupDownloadControls() {
     showToast(`Menyiapkan ${doc.name}...`);
 
     try {
-      const { blob, filename } = await exportDocument(doc, redactionManager, watermarkSettings, exportFormat);
+      const { blob, filename } = await exportDocument(doc, redactionManager, watermarkSettings, exportFormat, undefined, { jpgQuality });
       const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: filename });
@@ -1132,7 +1195,8 @@ function setupDownloadControls() {
           if (progressText) progressText.textContent = text;
           if (progressPercent) progressPercent.textContent = `${percent}%`;
           if (progressBar) progressBar.style.width = `${percent}%`;
-        }
+        },
+        { jpgQuality }
       );
 
       triggerDownload(zipBlob, `tandain_dokumen_${Date.now()}.zip`);
@@ -1166,6 +1230,12 @@ function resetAll() {
   currentZoom = 1.0;
   preview?.clear();
   preview?.setViewMode('after');
+
+  const btnZoomReset = document.getElementById('btnZoomReset');
+  if (btnZoomReset) btnZoomReset.textContent = '100%';
+
+  const inputPurpose = document.getElementById('inputPurpose');
+  if (inputPurpose) inputPurpose.value = '';
 
   // Bersihkan input berkas agar berkas yang sama bisa dipilih kembali
   const fileInput = document.getElementById('fileInput');

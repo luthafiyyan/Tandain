@@ -428,6 +428,13 @@ button, input, textarea, select {
   width: 100%;
 }
 
+.dropzone-steps {
+  margin-top: 20px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  line-height: 1.4;
+}
+
 /* Stage Pratinjau Dokumen */
 .stage-viewport {
   min-width: 100%;
@@ -506,6 +513,24 @@ button, input, textarea, select {
 .btn-icon-subtle:disabled {
   opacity: 0.35;
   cursor: not-allowed;
+}
+
+.zoom-reset-btn {
+  background: transparent;
+  border: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  min-width: 40px;
+  text-align: center;
+}
+
+.zoom-reset-btn:hover {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
 }
 
 /* Canvas Stage Wrapper */
@@ -620,6 +645,42 @@ button, input, textarea, select {
   color: var(--text-tertiary);
   letter-spacing: 0.05em;
   padding-left: 14px;
+}
+
+.inset-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 4px;
+}
+
+.purpose-inline-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.purpose-inline-input::placeholder {
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+.format-hint-row {
+  min-height: auto;
+  padding: 8px 14px;
+  background: var(--bg-secondary);
+}
+
+.format-hint {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.4;
 }
 
 .inset-card {
