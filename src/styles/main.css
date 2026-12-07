@@ -87,15 +87,33 @@ button, input, textarea, select {
   user-select: none;
 }
 
-.app-logo-icon {
-  color: var(--accent);
+.app-logo-img {
+  display: block;
+  height: 28px;
+  width: auto;
+  object-fit: contain;
   flex-shrink: 0;
 }
 
-.app-title {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+.app-logo-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .app-logo-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .app-logo-dark {
+    display: block;
+  }
+}
+
+[data-theme="dark"] .app-logo-light {
+  display: none;
+}
+
+[data-theme="dark"] .app-logo-dark {
+  display: block;
 }
 
 /* Label Privasi Tunggal & Popover */
@@ -1185,8 +1203,9 @@ button, input, textarea, select {
     overflow: hidden;
   }
 
-  .app-title {
-    font-size: 15px;
+  .app-logo-img {
+    height: 24px;
+    max-width: 112px;
   }
 
   .privacy-label {
