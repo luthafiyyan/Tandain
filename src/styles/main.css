@@ -633,6 +633,7 @@ button, input, textarea, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-3);
   padding: 11px 14px;
   min-height: 44px;
   position: relative;
@@ -662,6 +663,8 @@ button, input, textarea, select {
 .row-value {
   font-size: 14px;
   color: var(--text-secondary);
+  min-width: 0;
+  text-align: right;
 }
 
 .text-field-row {
