@@ -131,6 +131,53 @@ test('Watermark: Pola single, cross, dan empty-text guard', () => {
   assert.match(getTodayFormatted(), /^\d{2}\/\d{2}\/\d{4}$/, 'Format tanggal harus DD/MM/YYYY');
 });
 
+test('Watermark: Teks panjang pada pola Penuh tidak boleh tumpang tindih', () => {
+  const positions = [];
+  const fontPx = 24;
+  const charWidth = 15;
+  const longText = 'HANYA UNTUK VERIFIKASI BANK - 07/12/2026';
+  const textWidth = longText.length * charWidth;
+
+  const mockCtx = {
+    save: () => {},
+    restore: () => {},
+    translate: () => {},
+    rotate: () => {},
+    measureText: (t) => ({ width: t.length * charWidth }),
+    fillText: (text, x, y) => positions.push({ x, y }),
+    strokeText: () => {},
+    font: '',
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    globalAlpha: 1,
+    textAlign: '',
+    textBaseline: ''
+  };
+
+  renderWatermark(mockCtx, 856, 540, {
+    ...DEFAULT_WATERMARK_SETTINGS,
+    text: longText,
+    pattern: 'tiled',
+    fontSizePercent: (fontPx / 856) * 100,
+    spacingXPercent: 28,
+    spacingYPercent: 14,
+    jitterPercent: 10,
+    staggerRows: true
+  });
+
+  // Pastikan setiap pasangan ubin pada baris yang sama (|y1 - y2| < 20) memiliki jarak X > textWidth
+  for (let i = 0; i < positions.length; i++) {
+    for (let j = i + 1; j < positions.length; j++) {
+      const dx = Math.abs(positions[i].x - positions[j].x);
+      const dy = Math.abs(positions[i].y - positions[j].y);
+      if (dy < fontPx && dx < textWidth) {
+        assert.fail(`Tumpang tindih terdeteksi: dx=${dx.toFixed(1)} < textWidth=${textWidth}`);
+      }
+    }
+  }
+});
+
 // ===================================================
 // TEST 2: SENSOR MANUAL (REDACTION) MODEL [0..1]
 // ===================================================

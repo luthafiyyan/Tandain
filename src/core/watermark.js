@@ -70,7 +70,8 @@ export function renderWatermark(ctx, width, height, settings = DEFAULT_WATERMARK
   ctx.fillStyle = settings.color || '#059669';
 
   if (settings.strokeOutline) {
-    ctx.strokeStyle = settings.color === '#ffffff' ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.7)';
+    const isWhite = String(settings.color || '').toLowerCase() === '#ffffff';
+    ctx.strokeStyle = isWhite ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.7)';
     ctx.lineWidth = Math.max(1.5, fontSizePx * 0.08);
   }
 
@@ -121,10 +122,26 @@ export function renderWatermark(ctx, width, height, settings = DEFAULT_WATERMARK
     return;
   }
 
-  // C. Pola Penuh Berulang (Tiled repeating pattern - DEFAULT)
-  const spacingX = Math.max(fontSizePx * 2, ((settings.spacingXPercent || 28) / 100) * width);
-  const spacingY = Math.max(fontSizePx * 1.5, ((settings.spacingYPercent || 16) / 100) * width);
-  const jitterAmount = ((settings.jitterPercent || 0) / 100) * spacingX * 0.35;
+  // C. Pola Penuh Berulang (Tiled repeating pattern - DEFAULT, bebas tumpang tindih)
+  const maxLineWidth = lines.reduce((maxW, l) => {
+    const w = typeof ctx.measureText === 'function' ? ctx.measureText(l).width : (l.length * fontSizePx * 0.6);
+    return Math.max(maxW, w);
+  }, 0);
+  const blockHeight = lines.length * lineHeight;
+
+  const minGapX = Math.max(fontSizePx * 1.6, maxLineWidth * 0.14);
+  const minGapY = fontSizePx * 1.2;
+
+  const requestedSpacingX = ((settings.spacingXPercent || 28) / 100) * width;
+  const requestedSpacingY = ((settings.spacingYPercent || 16) / 100) * width;
+
+  const spacingX = Math.max(fontSizePx * 2, maxLineWidth + minGapX, requestedSpacingX);
+  const spacingY = Math.max(fontSizePx * 1.5, blockHeight + minGapY, requestedSpacingY);
+
+  const safeSlackX = Math.max(0, (spacingX - maxLineWidth) * 0.4);
+  const safeSlackY = Math.max(0, (spacingY - blockHeight) * 0.4);
+  const jitterX = Math.min(((settings.jitterPercent || 0) / 100) * spacingX * 0.25, safeSlackX);
+  const jitterY = Math.min(((settings.jitterPercent || 0) / 100) * spacingY * 0.25, safeSlackY);
 
   const diagonal = Math.hypot(width, height);
   ctx.translate(centerX, centerY);
@@ -143,11 +160,11 @@ export function renderWatermark(ctx, width, height, settings = DEFAULT_WATERMARK
     for (let x = startX - spacingX; x <= endX + spacingX; x += spacingX) {
       let jitX = 0;
       let jitY = 0;
-      if (jitterAmount > 0) {
+      if (jitterX > 0 || jitterY > 0) {
         const randX = hash2d(rowIndex, colIndex, 101) * 2 - 1;
         const randY = hash2d(rowIndex, colIndex, 202) * 2 - 1;
-        jitX = randX * jitterAmount;
-        jitY = randY * jitterAmount;
+        jitX = randX * jitterX;
+        jitY = randY * jitterY;
       }
 
       const posX = x + rowOffset + jitX;

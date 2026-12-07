@@ -17,13 +17,13 @@ export const BUILTIN_PRESETS = [
       ...DEFAULT_WATERMARK_SETTINGS,
       text: `HANYA UNTUK VERIFIKASI BANK - ${getTodayFormatted()}`,
       pattern: 'tiled',
-      fontSizePercent: 3.2,
+      fontSizePercent: 2.8,
       opacity: 0.32,
       color: '#C8372D',
-      angle: -25,
+      angle: -22,
       spacingXPercent: 28,
-      spacingYPercent: 16,
-      jitterPercent: 10,
+      spacingYPercent: 14,
+      jitterPercent: 8,
       staggerRows: true,
       strokeOutline: false
     }
