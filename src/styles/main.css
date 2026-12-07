@@ -690,6 +690,18 @@ button, input, textarea, select {
   justify-content: flex-start;
 }
 
+.action-row-between {
+  justify-content: space-between;
+}
+
+.destructive-text {
+  color: var(--destructive);
+}
+
+.destructive-text:hover:not(:disabled) {
+  background: var(--destructive-subtle);
+}
+
 .list-hint-box {
   padding: 10px 14px;
   font-size: 12px;
@@ -754,26 +766,54 @@ button, input, textarea, select {
   background: var(--separator);
 }
 
-.preset-chip-btn {
+.preset-chip-wrap {
+  display: flex;
+  align-items: stretch;
   background: var(--bg-surface);
+  transition: background-color 0.12s ease;
+}
+
+.preset-chip-wrap:hover {
+  background: var(--bg-secondary);
+}
+
+.preset-chip-wrap.active {
+  background: var(--accent-subtle);
+}
+
+.preset-chip-btn {
+  flex: 1;
+  background: transparent;
   border: none;
   padding: 10px 12px;
   font-size: 12px;
   color: var(--text-secondary);
   cursor: pointer;
   text-align: left;
-  transition: all 0.12s ease;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.preset-chip-btn:hover {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-}
-
-.preset-chip-btn.active {
+.preset-chip-wrap.active .preset-chip-btn {
   color: var(--accent);
   font-weight: 600;
-  background: var(--accent-subtle);
+}
+
+.preset-chip-del {
+  background: transparent;
+  border: none;
+  padding: 0 8px;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preset-chip-del:hover {
+  color: var(--destructive);
 }
 
 /* PALET WARNA TEKS */

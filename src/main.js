@@ -6,7 +6,7 @@
 
 import './styles/main.css';
 import { initTheme, toggleTheme } from './ui/theme.js';
-import { getSavedPresets, saveCustomPreset } from './ui/presets.js';
+import { getSavedPresets, saveCustomPreset, deleteCustomPreset } from './ui/presets.js';
 import { showToast } from './ui/toast.js';
 import { createDummyKtpBitmap } from './ui/sampleDoc.js';
 import { renderSidebarDocuments } from './ui/sidebar.js';
@@ -31,26 +31,18 @@ let exportFormat = 'png';
 let preview = null;
 let currentZoom = 1.0;
 
-// Mapping Intensitas Apple (1..5)
-const INTENSITY_LEVELS = {
-  1: { opacity: 0.16, fontSizePercent: 2.4, label: 'Sangat Tipis' },
-  2: { opacity: 0.24, fontSizePercent: 2.8, label: 'Tipis' },
-  3: { opacity: 0.32, fontSizePercent: 3.3, label: 'Standar' },
-  4: { opacity: 0.42, fontSizePercent: 4.0, label: 'Tegas' },
-  5: { opacity: 0.55, fontSizePercent: 5.0, label: 'Tebal' }
-};
+function clearActivePresetHighlight() {
+  document.querySelectorAll('.preset-chip-wrap').forEach(w => {
+    w.classList.remove('active');
+    w.querySelector('.preset-chip-btn')?.setAttribute('aria-pressed', 'false');
+  });
+}
 
-function findClosestIntensityLevel(opacity) {
-  let bestLevel = 3;
-  let minDiff = Infinity;
-  for (const [lvl, cfg] of Object.entries(INTENSITY_LEVELS)) {
-    const diff = Math.abs(cfg.opacity - opacity);
-    if (diff < minDiff) {
-      minDiff = diff;
-      bestLevel = parseInt(lvl, 10);
-    }
+function updateTiledControlsVisibility(pattern) {
+  const tiledControls = document.getElementById('tiledOnlyControls');
+  if (tiledControls) {
+    tiledControls.style.display = pattern === 'tiled' ? 'block' : 'none';
   }
-  return bestLevel;
 }
 
 // ==========================================
@@ -686,8 +678,11 @@ function setupKeyboardShortcuts() {
 function setupControlPanel() {
   const inputText = document.getElementById('inputWatermarkText');
   const btnInsertDate = document.getElementById('btnInsertDate');
-  const sliderIntensity = document.getElementById('sliderIntensity');
-  const valIntensityLabel = document.getElementById('valIntensityLabel');
+  const btnClearText = document.getElementById('btnClearText');
+  const sliderFontSize = document.getElementById('sliderFontSize');
+  const valFontSizeLabel = document.getElementById('valFontSizeLabel');
+  const sliderOpacity = document.getElementById('sliderOpacity');
+  const valOpacityLabel = document.getElementById('valOpacityLabel');
 
   renderPresetChips();
 
@@ -701,40 +696,66 @@ function setupControlPanel() {
 
   inputText?.addEventListener('input', (e) => {
     watermarkSettings.text = e.target.value;
+    clearActivePresetHighlight();
     preview.setWatermarkSettings(watermarkSettings);
   });
 
-  // Tombol "+ tanggal hari ini"
+  // Tombol "+ Tanggal hari ini"
   btnInsertDate?.addEventListener('click', () => {
     const today = getTodayFormatted();
     if (inputText) {
-      const current = inputText.value;
+      const current = inputText.value.trim();
       if (current.includes(today)) return;
       inputText.value = current ? `${current} - ${today}` : today;
       watermarkSettings.text = inputText.value;
+      clearActivePresetHighlight();
       preview.setWatermarkSettings(watermarkSettings);
     }
   });
 
-  // Slider Intensitas
-  sliderIntensity?.addEventListener('input', (e) => {
-    const lvl = parseInt(e.target.value, 10) || 3;
-    const config = INTENSITY_LEVELS[lvl] || INTENSITY_LEVELS[3];
+  // Tombol "Bersihkan" teks
+  btnClearText?.addEventListener('click', () => {
+    if (inputText) {
+      inputText.value = '';
+      watermarkSettings.text = '';
+      clearActivePresetHighlight();
+      preview.setWatermarkSettings(watermarkSettings);
+      inputText.focus();
+    }
+  });
 
-    watermarkSettings.opacity = config.opacity;
-    watermarkSettings.fontSizePercent = config.fontSizePercent;
-
-    if (valIntensityLabel) valIntensityLabel.textContent = config.label;
+  // Slider Ukuran Teks
+  sliderFontSize?.addEventListener('input', (e) => {
+    const val = parseFloat(e.target.value) || 3.2;
+    watermarkSettings.fontSizePercent = val;
+    if (valFontSizeLabel) valFontSizeLabel.textContent = `${val.toFixed(1)}%`;
+    clearActivePresetHighlight();
     preview.setWatermarkSettings(watermarkSettings);
   });
 
-  // Toggle Pola (Penuh / Tengah)
+  // Slider Kepekatan (Opacity)
+  sliderOpacity?.addEventListener('input', (e) => {
+    const pct = parseInt(e.target.value, 10) || 32;
+    watermarkSettings.opacity = pct / 100;
+    if (valOpacityLabel) valOpacityLabel.textContent = `${pct}%`;
+    clearActivePresetHighlight();
+    preview.setWatermarkSettings(watermarkSettings);
+  });
+
+  // Toggle Pola (Penuh | Silang | Tengah)
   const patternBtns = document.querySelectorAll('.pattern-toggle-btn');
   patternBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      patternBtns.forEach(b => b.classList.remove('active'));
+      patternBtns.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
       btn.classList.add('active');
-      watermarkSettings.pattern = btn.getAttribute('data-pattern') || 'tiled';
+      btn.setAttribute('aria-pressed', 'true');
+      const pattern = btn.getAttribute('data-pattern') || 'tiled';
+      watermarkSettings.pattern = pattern;
+      updateTiledControlsVisibility(pattern);
+      clearActivePresetHighlight();
       preview.setWatermarkSettings(watermarkSettings);
     });
   });
@@ -755,7 +776,7 @@ function setupControlPanel() {
   setupDownloadControls();
 }
 
-function renderPresetChips() {
+function renderPresetChips(activeId = null) {
   const container = document.getElementById('presetChipsContainer');
   if (!container) return;
 
@@ -763,18 +784,46 @@ function renderPresetChips() {
   container.innerHTML = '';
 
   presets.forEach((p, idx) => {
+    const isActive = activeId ? p.id === activeId : idx === 0;
+    const wrap = document.createElement('div');
+    wrap.className = `preset-chip-wrap ${isActive ? 'active' : ''}`;
+
     const chip = document.createElement('button');
     chip.type = 'button';
-    chip.className = `preset-chip-btn ${idx === 0 ? 'active' : ''}`;
+    chip.className = 'preset-chip-btn';
     chip.textContent = p.name;
+    chip.setAttribute('aria-pressed', String(isActive));
 
     chip.addEventListener('click', () => {
-      document.querySelectorAll('.preset-chip-btn').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
+      document.querySelectorAll('.preset-chip-wrap').forEach(w => {
+        w.classList.remove('active');
+        w.querySelector('.preset-chip-btn')?.setAttribute('aria-pressed', 'false');
+      });
+      wrap.classList.add('active');
+      chip.setAttribute('aria-pressed', 'true');
       applyPresetSettings(p.settings);
     });
 
-    container.appendChild(chip);
+    wrap.appendChild(chip);
+
+    if (p.isCustom) {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'preset-chip-del';
+      delBtn.setAttribute('title', `Hapus preset ${p.name}`);
+      delBtn.setAttribute('aria-label', `Hapus preset ${p.name}`);
+      delBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (deleteCustomPreset(p.id)) {
+          renderPresetChips();
+          showToast(`Preset "${p.name}" dihapus.`);
+        }
+      });
+      wrap.appendChild(delBtn);
+    }
+
+    container.appendChild(wrap);
   });
 }
 
@@ -782,21 +831,30 @@ function applyPresetSettings(newSettings) {
   watermarkSettings = { ...watermarkSettings, ...newSettings };
 
   const inputText = document.getElementById('inputWatermarkText');
-  const sliderIntensity = document.getElementById('sliderIntensity');
-  const valIntensityLabel = document.getElementById('valIntensityLabel');
+  const sliderFontSize = document.getElementById('sliderFontSize');
+  const valFontSizeLabel = document.getElementById('valFontSizeLabel');
+  const sliderOpacity = document.getElementById('sliderOpacity');
+  const valOpacityLabel = document.getElementById('valOpacityLabel');
   const sliderAngle = document.getElementById('sliderAngle');
   const sliderSpacingX = document.getElementById('sliderSpacingX');
   const sliderSpacingY = document.getElementById('sliderSpacingY');
   const sliderJitter = document.getElementById('sliderJitter');
+  const checkStagger = document.getElementById('checkStagger');
   const checkOutline = document.getElementById('checkOutline');
   const customInk = document.getElementById('customColorPicker');
 
   if (inputText) inputText.value = watermarkSettings.text;
 
-  if (sliderIntensity && valIntensityLabel && watermarkSettings.opacity !== undefined) {
-    const lvl = findClosestIntensityLevel(watermarkSettings.opacity);
-    sliderIntensity.value = lvl;
-    valIntensityLabel.textContent = INTENSITY_LEVELS[lvl].label;
+  if (sliderFontSize && valFontSizeLabel) {
+    const fs = Number(watermarkSettings.fontSizePercent) || 3.2;
+    sliderFontSize.value = fs;
+    valFontSizeLabel.textContent = `${fs.toFixed(1)}%`;
+  }
+
+  if (sliderOpacity && valOpacityLabel) {
+    const pct = Math.round((Number(watermarkSettings.opacity) || 0.32) * 100);
+    sliderOpacity.value = pct;
+    valOpacityLabel.textContent = `${pct}%`;
   }
 
   if (sliderAngle) {
@@ -815,16 +873,25 @@ function applyPresetSettings(newSettings) {
     sliderJitter.value = watermarkSettings.jitterPercent;
     document.getElementById('valJitter').textContent = `${watermarkSettings.jitterPercent}%`;
   }
-  if (checkOutline) checkOutline.checked = watermarkSettings.strokeOutline;
+  if (checkStagger) checkStagger.checked = Boolean(watermarkSettings.staggerRows);
+  if (checkOutline) checkOutline.checked = Boolean(watermarkSettings.strokeOutline);
 
   // Pola
+  const activePattern = watermarkSettings.pattern || 'tiled';
   document.querySelectorAll('.pattern-toggle-btn').forEach(b => {
-    b.classList.toggle('active', b.getAttribute('data-pattern') === (watermarkSettings.pattern || 'tiled'));
+    const isMatch = b.getAttribute('data-pattern') === activePattern;
+    b.classList.toggle('active', isMatch);
+    b.setAttribute('aria-pressed', String(isMatch));
   });
+  updateTiledControlsVisibility(activePattern);
 
   // Warna Teks
+  const currentColor = (watermarkSettings.color || '').toLowerCase();
   document.querySelectorAll('.color-dot').forEach(d => {
-    d.classList.toggle('active', d.getAttribute('data-color') === watermarkSettings.color);
+    const dotColor = (d.getAttribute('data-color') || '').toLowerCase();
+    const isMatch = dotColor === currentColor;
+    d.classList.toggle('active', isMatch);
+    d.setAttribute('aria-pressed', String(isMatch));
   });
   if (customInk && watermarkSettings.color) customInk.value = watermarkSettings.color;
 
@@ -836,37 +903,59 @@ function setupAdvancedSliders() {
   const sliderSpacingX = document.getElementById('sliderSpacingX');
   const sliderSpacingY = document.getElementById('sliderSpacingY');
   const sliderJitter = document.getElementById('sliderJitter');
+  const checkStagger = document.getElementById('checkStagger');
   const checkOutline = document.getElementById('checkOutline');
   const customInk = document.getElementById('customColorPicker');
   const btnSavePreset = document.getElementById('btnSavePreset');
+  const btnResetWatermark = document.getElementById('btnResetWatermark');
 
   sliderAngle?.addEventListener('input', (e) => {
     watermarkSettings.angle = parseFloat(e.target.value);
     document.getElementById('valAngle').textContent = `${watermarkSettings.angle}°`;
+    clearActivePresetHighlight();
     preview.setWatermarkSettings(watermarkSettings);
   });
 
   sliderSpacingX?.addEventListener('input', (e) => {
     watermarkSettings.spacingXPercent = parseFloat(e.target.value);
     document.getElementById('valSpacingX').textContent = `${watermarkSettings.spacingXPercent}%`;
+    clearActivePresetHighlight();
     preview.setWatermarkSettings(watermarkSettings);
   });
 
   sliderSpacingY?.addEventListener('input', (e) => {
     watermarkSettings.spacingYPercent = parseFloat(e.target.value);
     document.getElementById('valSpacingY').textContent = `${watermarkSettings.spacingYPercent}%`;
+    clearActivePresetHighlight();
     preview.setWatermarkSettings(watermarkSettings);
   });
 
   sliderJitter?.addEventListener('input', (e) => {
     watermarkSettings.jitterPercent = parseFloat(e.target.value);
     document.getElementById('valJitter').textContent = `${watermarkSettings.jitterPercent}%`;
+    clearActivePresetHighlight();
+    preview.setWatermarkSettings(watermarkSettings);
+  });
+
+  checkStagger?.addEventListener('change', (e) => {
+    watermarkSettings.staggerRows = e.target.checked;
+    clearActivePresetHighlight();
     preview.setWatermarkSettings(watermarkSettings);
   });
 
   checkOutline?.addEventListener('change', (e) => {
     watermarkSettings.strokeOutline = e.target.checked;
+    clearActivePresetHighlight();
     preview.setWatermarkSettings(watermarkSettings);
+  });
+
+  btnResetWatermark?.addEventListener('click', () => {
+    const presets = getSavedPresets();
+    if (presets.length > 0) {
+      applyPresetSettings(presets[0].settings);
+      renderPresetChips(presets[0].id);
+      showToast('Pengaturan watermark dikembalikan ke setelan awal.');
+    }
   });
 
   const colorDots = document.querySelectorAll('.color-dot');
@@ -881,6 +970,7 @@ function setupAdvancedSliders() {
       const c = dot.getAttribute('data-color') || '#C8372D';
       watermarkSettings.color = c;
       if (customInk) customInk.value = c;
+      clearActivePresetHighlight();
       preview.setWatermarkSettings(watermarkSettings);
     });
   });
@@ -891,6 +981,7 @@ function setupAdvancedSliders() {
       c.setAttribute('aria-pressed', 'false');
     });
     watermarkSettings.color = e.target.value;
+    clearActivePresetHighlight();
     preview.setWatermarkSettings(watermarkSettings);
   });
 
@@ -913,7 +1004,7 @@ function setupAdvancedSliders() {
     const saved = saveCustomPreset(name.trim(), watermarkSettings);
     closeSaveModal();
     if (saved) {
-      renderPresetChips();
+      renderPresetChips(saved.id);
       showToast(`Preset "${saved.name}" tersimpan.`);
     }
   };
@@ -1096,13 +1187,11 @@ function resetAll() {
   if (btnShare) btnShare.disabled = true;
   if (docNameLabel) docNameLabel.textContent = '-';
 
-  // Kembalikan preset dan pengaturan cap ke kondisi awal bawaan
+  // Kembalikan preset dan pengaturan ke kondisi awal bawaan
   const presets = getSavedPresets();
   if (presets.length > 0) {
     applyPresetSettings(presets[0].settings);
-    document.querySelectorAll('.preset-chip-btn').forEach((c, i) => {
-      c.classList.toggle('active', i === 0);
-    });
+    renderPresetChips(presets[0].id);
   }
 
   // Kembalikan mode ke Watermark (jika sebelumnya sedang di mode Sensor)

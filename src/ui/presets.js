@@ -1,6 +1,6 @@
 /**
  * presets.js
- * Manajemen preset pengaturan watermark (Cap & Tinta).
+ * Manajemen preset pengaturan watermark.
  * ATURAN KEAMANAN: HANYA nilai pengaturan (teks, warna, opacity, sudut, dll.)
  * yang disimpan di localStorage. TIDAK PERNAH nama file, gambar, atau data sensitif.
  */
@@ -17,13 +17,15 @@ export const BUILTIN_PRESETS = [
       ...DEFAULT_WATERMARK_SETTINGS,
       text: `HANYA UNTUK VERIFIKASI BANK - ${getTodayFormatted()}`,
       pattern: 'tiled',
-      fontSizePercent: 3.3,
+      fontSizePercent: 3.2,
       opacity: 0.32,
-      color: '#C8372D', // Merah cap
-      angle: -22,
-      spacingXPercent: 26,
-      spacingYPercent: 15,
-      jitterPercent: 10
+      color: '#C8372D',
+      angle: -25,
+      spacingXPercent: 28,
+      spacingYPercent: 16,
+      jitterPercent: 10,
+      staggerRows: true,
+      strokeOutline: false
     }
   },
   {
@@ -31,15 +33,17 @@ export const BUILTIN_PRESETS = [
     name: 'Melamar Kerja',
     settings: {
       ...DEFAULT_WATERMARK_SETTINGS,
-      text: `HANYA UNTUK MELAMAR PEKERJAAN - ${getTodayFormatted()}`,
+      text: `HANYA UNTUK MELAMAR KERJA - ${getTodayFormatted()}`,
       pattern: 'tiled',
       fontSizePercent: 3.0,
       opacity: 0.28,
-      color: '#1E3A8A', // Biru stempel dinas
+      color: '#0066D6',
       angle: -25,
       spacingXPercent: 28,
       spacingYPercent: 16,
-      jitterPercent: 10
+      jitterPercent: 10,
+      staggerRows: true,
+      strokeOutline: false
     }
   },
   {
@@ -51,24 +55,30 @@ export const BUILTIN_PRESETS = [
       pattern: 'tiled',
       fontSizePercent: 3.0,
       opacity: 0.28,
-      color: '#171922', // Tinta hitam
-      angle: -28,
+      color: '#1D1D1F',
+      angle: -25,
       spacingXPercent: 28,
       spacingYPercent: 16,
-      jitterPercent: 8
+      jitterPercent: 8,
+      staggerRows: true,
+      strokeOutline: false
     }
   },
   {
-    id: 'cap_tengah',
-    name: 'Cap Tengah',
+    id: 'verif_akun',
+    name: 'Verifikasi Akun',
     settings: {
       ...DEFAULT_WATERMARK_SETTINGS,
-      text: `SALINAN RESMI\nVERIFIKASI ${getTodayFormatted()}`,
-      pattern: 'single',
-      fontSizePercent: 5.2,
-      opacity: 0.38,
-      color: '#C8372D', // Merah cap
-      angle: -18,
+      text: `HANYA UNTUK VERIFIKASI AKUN\n${getTodayFormatted()}`,
+      pattern: 'cross',
+      fontSizePercent: 4.5,
+      opacity: 0.35,
+      color: '#C8372D',
+      angle: -22,
+      spacingXPercent: 28,
+      spacingYPercent: 16,
+      jitterPercent: 0,
+      staggerRows: true,
       strokeOutline: true
     }
   }
@@ -96,11 +106,11 @@ export function saveCustomPreset(name, settings) {
     pattern: ['tiled', 'single', 'cross'].includes(settings.pattern) ? settings.pattern : 'tiled',
     fontSizePercent: Number(settings.fontSizePercent) || 3.2,
     color: String(settings.color || '#C8372D').slice(0, 20),
-    opacity: Number(settings.opacity) || 0.3,
-    angle: Number(settings.angle) || -25,
+    opacity: Number(settings.opacity) || 0.32,
+    angle: Number(settings.angle ?? -25),
     spacingXPercent: Number(settings.spacingXPercent) || 28,
     spacingYPercent: Number(settings.spacingYPercent) || 16,
-    jitterPercent: Number(settings.jitterPercent) || 10,
+    jitterPercent: Number(settings.jitterPercent ?? 10),
     staggerRows: Boolean(settings.staggerRows),
     strokeOutline: Boolean(settings.strokeOutline)
   };
