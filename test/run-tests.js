@@ -144,7 +144,7 @@ test('Watermark: Teks panjang pada pola Penuh tidak boleh tumpang tindih', () =>
     translate: () => {},
     rotate: () => {},
     measureText: (t) => ({ width: t.length * charWidth }),
-    fillText: (text, x, y) => positions.push({ x, y }),
+    fillText: (text, x, y) => positions.push({ x, y, width: text.length * charWidth }),
     strokeText: () => {},
     font: '',
     fillStyle: '',
@@ -166,13 +166,70 @@ test('Watermark: Teks panjang pada pola Penuh tidak boleh tumpang tindih', () =>
     staggerRows: true
   });
 
-  // Pastikan setiap pasangan ubin pada baris yang sama (|y1 - y2| < 20) memiliki jarak X > textWidth
+  // Pastikan setiap pasangan baris yang digambar tidak saling bertabrakan secara horizontal maupun vertikal
+  const lineH = fontPx * 1.28;
   for (let i = 0; i < positions.length; i++) {
     for (let j = i + 1; j < positions.length; j++) {
       const dx = Math.abs(positions[i].x - positions[j].x);
       const dy = Math.abs(positions[i].y - positions[j].y);
-      if (dy < fontPx && dx < textWidth) {
-        assert.fail(`Tumpang tindih terdeteksi: dx=${dx.toFixed(1)} < textWidth=${textWidth}`);
+      const minW = (positions[i].width + positions[j].width) / 2;
+      if (dy < lineH * 0.9 && dx < minW) {
+        assert.fail(`Tumpang tindih terdeteksi: dx=${dx.toFixed(1)} < minW=${minW}`);
+      }
+    }
+  }
+});
+
+test('Watermark: Teks sangat panjang (120+ karakter) di-wrap otomatis tanpa tumpang tindih', () => {
+  const drawnLines = [];
+  const charWidth = 14;
+  const veryLongText = 'HANYA UNTUK KEPERLUAN VERIFIKASI ADMINISTRASI PENDAFTARAN CALON PEGAWAI REPUBLIK INDONESIA PERIODE TAHUN ANGGARAN 2026 - 07/12/2026';
+
+  const mockCtx = {
+    save: () => {},
+    restore: () => {},
+    translate: () => {},
+    rotate: () => {},
+    measureText: (t) => ({ width: t.length * charWidth }),
+    fillText: (text, x, y) => drawnLines.push({ text, x, y, width: text.length * charWidth }),
+    strokeText: () => {},
+    font: '',
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    globalAlpha: 1,
+    textAlign: '',
+    textBaseline: ''
+  };
+
+  const docWidth = 856;
+  renderWatermark(mockCtx, docWidth, 540, {
+    ...DEFAULT_WATERMARK_SETTINGS,
+    text: veryLongText,
+    pattern: 'tiled',
+    fontSizePercent: 3.0,
+    spacingXPercent: 28,
+    spacingYPercent: 16,
+    jitterPercent: 20,
+    staggerRows: true
+  });
+
+  assert(drawnLines.length > 0, 'Harus merender teks');
+  const maxAllowed = docWidth * 0.68;
+  for (const item of drawnLines) {
+    assert(item.width <= maxAllowed + charWidth, `Baris "${item.text}" terlalu lebar (${item.width} > ${maxAllowed})`);
+  }
+
+  // Cek tidak ada dua baris gambar yang bertabrakan (baik horizontal maupun vertikal)
+  const lineH = Math.max(8, 0.03 * docWidth) * 1.28;
+  for (let i = 0; i < drawnLines.length; i++) {
+    for (let j = i + 1; j < drawnLines.length; j++) {
+      const a = drawnLines[i];
+      const b = drawnLines[j];
+      const overlapX = Math.abs(a.x - b.x) < (a.width + b.width) / 2;
+      const overlapY = Math.abs(a.y - b.y) < lineH * 0.9;
+      if (overlapX && overlapY) {
+        assert.fail(`Tabrakan terdeteksi antara "${a.text}" dan "${b.text}"`);
       }
     }
   }

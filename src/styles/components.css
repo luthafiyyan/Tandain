@@ -163,6 +163,11 @@
   border-radius: 7px;
 }
 
+.segmented-control.sm .seg-btn {
+  padding: 5px var(--space-2);
+  font-size: var(--text-sm);
+}
+
 .seg-btn {
   flex: 1;
   padding: 5px var(--space-3);

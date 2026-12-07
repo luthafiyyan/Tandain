@@ -43,6 +43,68 @@ export const DEFAULT_WATERMARK_SETTINGS = {
   strokeOutline: false        // Garis tepi tipis agar terbaca di latar gelap/terang
 };
 
+function measureTextWidth(ctx, str, fontSizePx) {
+  if (typeof ctx.measureText === 'function') {
+    return ctx.measureText(str).width;
+  }
+  return str.length * fontSizePx * 0.6;
+}
+
+/**
+ * Pecah teks watermark panjang per kata agar tidak keluar batas kanvas atau terlalu melebar.
+ */
+function wrapWatermarkLines(ctx, rawText, maxLineWidth, fontSizePx) {
+  const paragraphs = rawText.split('\n');
+  const wrapped = [];
+
+  for (const para of paragraphs) {
+    const trimmed = para.trim();
+    if (!trimmed) continue;
+
+    if (measureTextWidth(ctx, trimmed, fontSizePx) <= maxLineWidth) {
+      wrapped.push(trimmed);
+      continue;
+    }
+
+    const words = trimmed.split(/\s+/);
+    let currentLine = '';
+
+    for (const word of words) {
+      const candidate = currentLine ? `${currentLine} ${word}` : word;
+      if (measureTextWidth(ctx, candidate, fontSizePx) <= maxLineWidth) {
+        currentLine = candidate;
+      } else {
+        if (currentLine) {
+          wrapped.push(currentLine);
+          currentLine = '';
+        }
+        // Jika satu kata tunggal melebihi maxLineWidth, pecah per karakter
+        if (measureTextWidth(ctx, word, fontSizePx) > maxLineWidth) {
+          let chunk = '';
+          for (const ch of word) {
+            const nextChunk = chunk + ch;
+            if (measureTextWidth(ctx, nextChunk, fontSizePx) > maxLineWidth && chunk) {
+              wrapped.push(chunk);
+              chunk = ch;
+            } else {
+              chunk = nextChunk;
+            }
+          }
+          currentLine = chunk;
+        } else {
+          currentLine = word;
+        }
+      }
+    }
+
+    if (currentLine) {
+      wrapped.push(currentLine);
+    }
+  }
+
+  return wrapped.length > 0 ? wrapped : [rawText];
+}
+
 /**
  * Render watermark ke konteks canvas
  *
@@ -58,14 +120,35 @@ export function renderWatermark(ctx, width, height, settings = DEFAULT_WATERMARK
 
   ctx.save();
 
-  // 1. Hitung ukuran font berbasis persentase lebar (resolusi independen)
-  const fontSizePx = Math.max(8, (settings.fontSizePercent / 100) * width);
+  const pattern = settings.pattern || 'tiled';
   const fontName = `'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif`;
+
+  // 1. Hitung ukuran font berbasis persentase lebar (resolusi independen)
+  let fontSizePx = Math.max(8, (settings.fontSizePercent / 100) * width);
   ctx.font = `700 ${fontSizePx}px ${fontName}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  // 2. Setup warna dan opacity
+  // 2. Auto-wrap teks panjang agar tetap proporsional dan tidak terpotong atau bertabrakan
+  const maxAllowedWidth = pattern === 'single'
+    ? width * 0.82
+    : pattern === 'cross'
+      ? Math.min(width, height) * 0.78
+      : width * 0.68;
+
+  let lines = wrapWatermarkLines(ctx, text, maxAllowedWidth, fontSizePx);
+  let lineHeight = fontSizePx * 1.28;
+
+  // Untuk pola tunggal/silang, pastikan blok multi-baris tidak melampaui tinggi dokumen
+  if ((pattern === 'single' || pattern === 'cross') && lines.length * lineHeight > height * 0.82) {
+    const scaleDown = (height * 0.82) / (lines.length * lineHeight);
+    fontSizePx = Math.max(8, fontSizePx * scaleDown);
+    ctx.font = `700 ${fontSizePx}px ${fontName}`;
+    lines = wrapWatermarkLines(ctx, text, maxAllowedWidth, fontSizePx);
+    lineHeight = fontSizePx * 1.28;
+  }
+
+  // 3. Setup warna dan opacity
   ctx.globalAlpha = Math.max(0.01, Math.min(1, settings.opacity ?? 0.3));
   ctx.fillStyle = settings.color || '#059669';
 
@@ -75,8 +158,6 @@ export function renderWatermark(ctx, width, height, settings = DEFAULT_WATERMARK
     ctx.lineWidth = Math.max(1.5, fontSizePx * 0.08);
   }
 
-  const lines = text.split('\n');
-  const lineHeight = fontSizePx * 1.28;
   const totalBlockHeight = (lines.length - 1) * lineHeight;
 
   const renderTextBlock = (posX, posY) => {
@@ -90,7 +171,6 @@ export function renderWatermark(ctx, width, height, settings = DEFAULT_WATERMARK
     }
   };
 
-  const pattern = settings.pattern || 'tiled';
   const centerX = width / 2;
   const centerY = height / 2;
   const rad = ((settings.angle ?? -25) * Math.PI) / 180;
@@ -124,8 +204,7 @@ export function renderWatermark(ctx, width, height, settings = DEFAULT_WATERMARK
 
   // C. Pola Penuh Berulang (Tiled repeating pattern - DEFAULT, bebas tumpang tindih)
   const maxLineWidth = lines.reduce((maxW, l) => {
-    const w = typeof ctx.measureText === 'function' ? ctx.measureText(l).width : (l.length * fontSizePx * 0.6);
-    return Math.max(maxW, w);
+    return Math.max(maxW, measureTextWidth(ctx, l, fontSizePx));
   }, 0);
   const blockHeight = lines.length * lineHeight;
 
