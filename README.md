@@ -1,11 +1,13 @@
 <div align="center">
-  <img src="./public/icons/icon.svg" width="96" height="96" alt="Tandain Logo" style="border-radius: 22px;" />
-  <h1>🛡️ Tandain</h1>
-  <p><strong>Watermark & Sensor Dokumen Kependudukan 100% Offline — <em>Tandain dokumenmu, tanpa upload</em></strong></p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./public/icons/Tandain_logo_dark.png">
+    <img src="./public/icons/Tandain_logo.png" width="300" alt="Tandain Logo" />
+  </picture>
+  <p><strong>Watermark &amp; Sensor Dokumen Kependudukan 100% Offline — <em>Tandain dokumenmu, tanpa upload</em></strong></p>
 
   <p align="center">
-    <a href="#"><img src="https://img.shields.io/badge/STATUS-PRODUCTION_READY-34C759?style=for-the-badge" alt="Status" /></a>
-    <a href="#"><img src="https://img.shields.io/badge/ARCHITECTURE-100%25_CLIENT--SIDE-007AFF?style=for-the-badge" alt="Client Side" /></a>
+    <a href="#"><img src="https://img.shields.io/badge/STATUS-PRODUCTION_READY-1F8A3D?style=for-the-badge" alt="Status" /></a>
+    <a href="#"><img src="https://img.shields.io/badge/ARCHITECTURE-100%25_CLIENT--SIDE-0066D6?style=for-the-badge" alt="Client Side" /></a>
     <a href="#"><img src="https://img.shields.io/badge/NETWORK-CONNECT--SRC_'NONE'-1D1D1F?style=for-the-badge" alt="CSP Strict" /></a>
     <a href="#"><img src="https://img.shields.io/badge/VITE-6.X-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" /></a>
     <a href="#"><img src="https://img.shields.io/badge/PWA-100%25_OFFLINE-FF9500?style=for-the-badge" alt="PWA" /></a>
@@ -13,7 +15,7 @@
   <p align="center">
     <a href="#"><img src="https://img.shields.io/badge/STORAGE-ZERO_PERSISTENCE-5856D6?style=for-the-badge" alt="Storage" /></a>
     <a href="#"><img src="https://img.shields.io/badge/TESTED_WITH-NODE_TESTS-30D158?style=for-the-badge" alt="Tests" /></a>
-    <a href="#"><img src="https://img.shields.io/badge/DESIGN-APPLE_HIG-007AFF?style=for-the-badge&logo=apple&logoColor=white" alt="Design Apple" /></a>
+    <a href="#"><img src="https://img.shields.io/badge/DESIGN-APPLE_HIG-0066D6?style=for-the-badge&logo=apple&logoColor=white" alt="Design Apple HIG" /></a>
     <a href="#"><img src="https://img.shields.io/badge/LICENSE-MIT-8E8E93?style=for-the-badge" alt="License" /></a>
   </p>
 </div>
@@ -22,65 +24,61 @@
 
 ## 📖 Tentang Tandain
 
-**Tandain** adalah aplikasi web modern dan privat yang dirancang khusus untuk memfasilitasi pembubuhan tanda air (*watermark*) pengaman serta penyensoran manual (*redaction*) pada salinan dokumen kependudukan dan arsip penting (KTP, Kartu Keluarga, NPWP, ijazah, transkrip nilai, buku nikah, dan sertifikat).
+**Tandain** adalah aplikasi web modern dan privat yang dirancang khusus untuk membubuhkan tanda air (*watermark*) pengaman serta penyensoran manual (*redaction*) pada salinan dokumen kependudukan dan arsip penting (KTP, Kartu Keluarga, NPWP, ijazah, transkrip nilai, buku nikah, dan sertifikat).
 
-Platform ini menggantikan kebiasaan menggunakan alat watermark daring konvensional yang mewajibkan pengguna mengunggah dokumen pribadi ke server pihak ketiga yang rentan terhadap kebocoran data (*data breach*) dan penyalahgunaan identitas untuk pinjaman daring ilegal. Dengan **Tandain**, seluruh siklus pemrosesan file berjalan **100% di memori perangkat pengguna (client-side)**. Dokumen Anda tidak pernah dikirim ke server mana pun, tidak memerlukan akun, dan sepenuhnya bebas dari pelacakan.
+Aplikasi ini menggantikan layanan watermark daring yang mengharuskan pengguna mengunggah dokumen pribadi ke server pihak ketiga. Dengan **Tandain**, seluruh proses berjalan **100% di memori perangkat pengguna (client-side)** — tanpa server, tanpa akun, tanpa analitik, dan tetap bekerja penuh dalam mode offline.
 
 ---
 
 ## ✨ Fitur Utama
 
-- **Paritas Pratinjau 1:1 (Identik dengan Hasil Ekspor)**: Menggunakan satu mesin rendering unifikasi `renderWatermark`. Semua parameter ukuran huruf, jarak antar teks, dan variasi posisi (*jitter*) dihitung berbasis persentase relatif terhadap lebar dokumen (`% width`), bukan piksel tetap.
-- **Sensor Manual (Redaction)**: Pengguna dapat menggambar kotak hitam pekat di atas data rahasia (seperti NIK atau nomor rekening). Kotak dapat digeser, disesuaikan ukurannya, dihapus, serta dilengkapi fitur *Undo* (`Ctrl+Z` / `Cmd+Z`) dan *Redo* (`Ctrl+Y`).
-- **Penghapusan Metadata EXIF Otomatis**: Citra hasil foto kamera HP dirender ulang melalui canvas murni sebelum diekspor, sehingga data lokasi GPS, jenis perangkat, dan tanggal pemotretan otomatis terhapus secara permanen.
-- **Perataan Piksel Permanen (Flattening)**: Tanda air dan sensor menyatu langsung ke piksel citra. Pada berkas PDF, tiap halaman dirasterisasi ke canvas beresolusi tinggi lalu disusun menjadi PDF baru (`pdf-lib`), sehingga watermark bukan merupakan lapisan teks terpisah yang bisa dihapus.
-- **Preset Kebutuhan Standar**: Pilihan cepat sekali klik untuk berbagai keperluan:
-  - *Verifikasi Bank*
-  - *Melamar Kerja*
-  - *Pendaftaran*
-  - *Cap Tengah*
-  - Dukungan menyimpan preset kustom sendiri ke penyimpanan pengaturan browser.
-- **Dukungan Format Luas**: Menerima format citra JPG, PNG, WEBP, serta berkas dokumen PDF multi-halaman dengan pagination interaktif.
-- **Pemrosesan Kolektif (Batch)**: Pilih banyak berkas sekaligus dan unduh satu per satu atau secara serentak dalam arsip berformat `.ZIP` (`JSZip`).
-- **PWA & Beroperasi Penuh Tanpa Internet**: Aplikasi siap diinstal sebagai Progressive Web App di Android, iOS, Windows, dan macOS, serta tetap dapat digunakan saat perangkat berada dalam mode pesawat (*airplane mode*).
+- **Paritas Pratinjau 1:1 (Identik dengan Hasil Ekspor)**: Menggunakan satu fungsi unifikasi `renderWatermark`. Ukuran huruf, jarak antar-ubin, dan variasi posisi dihitung relatif terhadap lebar dokumen (`% width`), sehingga hasil pratinjau identik dengan berkas ekspor resolusi penuh.
+- **Auto Word-Wrap & Anti Tumpang Tindih**: Teks watermark panjang (hingga 120+ karakter) otomatis dipecah per kata dan dibatasi ruang aman pada pola **Penuh**, **Silang**, maupun **Tengah**, sehingga tidak pernah saling bertabrakan atau terpotong keluar kanvas.
+- **Input Keperluan Cepat & Preset Tujuan**:
+  - Cukup ketik keperluan (mis. `Bank BCA`, `HRD PT Maju`) untuk membentuk teks `HANYA UNTUK [KEPERLUAN] - [TANGGAL]` secara otomatis.
+  - 4 preset tujuan bawaan: **Verifikasi Bank**, **Melamar Kerja**, **Pendaftaran**, dan **Verifikasi Akun** (pola silang).
+  - Mendukung simpan dan hapus **preset kustom** di pengaturan lokal browser.
+- **Pengaturan Stempel Presisi**:
+  - Pilihan 3 pola: **Penuh** (*tiled*), **Silang** (*cross*), dan **Tengah** (*single*).
+  - Kontrol terpisah untuk **Ukuran teks** (`1.5%`–`8.0%`) dan **Kepekatan** (`10%`–`80%`).
+  - Penyesuaian lanjutan: sudut (`-90°` s/d `90°`), jarak horizontal/vertikal, acak posisi, baris selang-seling, garis tepi teks, serta palet warna & color picker.
+- **Sensor Manual (Redaction)**: Gambar kotak hitam pekat di atas data sensitif (NIK, nomor rekening, tanda tangan). Mendukung geser, ubah ukuran, hapus satuan, **Hapus semua**, serta *Undo* (`Ctrl+Z` / `Cmd+Z`) dan *Redo* (`Ctrl+Y`).
+- **Penghapusan Metadata EXIF Otomatis & Flattening**: Setiap gambar dirender ulang ke canvas murni sebelum ekspor sehingga metadata EXIF (lokasi GPS, tipe kamera, tanggal foto) terhapus permanen dan watermark menyatu dengan piksel.
+- **Kontrol Format & Kualitas JPG**:
+  - Ekspor **PNG** (tajam tanpa kompresi), **JPG** dengan pilihan kualitas (**Tinggi 92%**, **Sedang 75%**, **Ringkas 55%** untuk batas unggah formulir online), serta **PDF** multi-halaman (*flattened* via `pdf-lib`).
+  - **Batch ZIP** (`JSZip`) untuk mengunduh banyak dokumen sekaligus, dan tombol **Bagikan** kondisional melalui *Web Share API* di perangkat yang mendukung.
+- **Ringan & Cepat (*Lazy-Loading*)**: Library berat (`pdfjs-dist`, `pdf-lib`, `jszip`) dimuat secara dinamis hanya saat dibutuhkan, menjaga bundle JavaScript awal tetap ringan (~52 KB).
 
 ---
 
 ## 🔒 Arsitektur Keamanan & Zero-Network
 
-Tandain dibangun di atas prinsip privasi paling ketat untuk melindungi integritas dokumen kependudukan:
-
-### 1. Kebijakan Keamanan Konten (Content Security Policy)
-Aplikasi mengunci akses jaringan melalui meta tag CSP ketat:
+### 1. Content Security Policy (CSP) Ketat
 ```html
 default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none';
 ```
-> **Catatan Teknis**: Direktif `connect-src 'none'` memastikan bahwa peramban Anda secara mutlak menolak setiap upaya pengiriman data melalui `fetch`, `XMLHttpRequest`, `WebSocket`, analitik pihak ketiga, maupun skrip eksternal.
+> Direktif `connect-src 'none'` memastikan browser menolak seluruh upaya permintaan jaringan keluar (`fetch`, `XHR`, `WebSocket`, CDN eksternal, maupun pelacakan).
 
-### 2. Siklus Hidup Memori Murni (Zero Storage)
-- Berkas dokumen hanya didekode ke dalam RAM sebagai objek `ImageBitmap`.
-- Aplikasi **tidak pernah** menyimpan dokumen, gambar, atau nama berkas di `localStorage`, `sessionStorage`, `IndexedDB`, maupun `CacheStorage`.
-- `localStorage` hanya dipakai untuk menyimpan preferensi teks konfigurasi watermark dan pilihan tema.
+### 2. Siklus Hidup Memori Murni (Zero Persistence)
+- Dokumen hanya didekode ke RAM sebagai `ImageBitmap`.
+- Tidak ada berkas, isi dokumen, maupun nama file yang pernah disimpan ke `localStorage`, `sessionStorage`, `IndexedDB`, atau `CacheStorage`.
+- `localStorage` hanya menyimpan preferensi preset teks dan pilihan tema.
 
-### 3. Pembersihan Memori Total (Memory Hygiene)
-Saat tombol **Atur ulang** ditekan atau dokumen dihapus:
-- Memanggil `URL.revokeObjectURL()` pada seluruh objek blob yang pernah dibuat.
-- Mengosongkan dimensi elemen canvas ke `width = 0, height = 0`.
-- Memutus seluruh referensi array buffer untuk memfasilitasi *Garbage Collection* mesin JavaScript.
+### 3. Pembersihan Memori Total
+Saat tombol **Atur ulang** ditekan atau dokumen dihapus, `fullMemoryCleanup()` menutup seluruh `ImageBitmap`, mencabut semua `ObjectURL`, mengosongkan dimensi canvas (`0×0`), dan membersihkan referensi memori.
 
 ---
 
-## 🎨 Bahasa Desain (Apple Human Interface Guidelines)
+## 🎨 Desain Sistem & Responsivitas
 
-Antarmuka dirancang dengan estetika modern, tenang, dan presisi layaknya aplikasi bawaan macOS dan iOS:
+Dirancang mengikuti prinsip **Apple Human Interface Guidelines**, standar aksesibilitas **WCAG 2.2 AA (`>= 4.5:1`)**, serta penyempurnaan permukaan, tipografi, dan micro-interactions berbasis **[jakubkrehel/skills](https://github.com/jakubkrehel/skills)**:
 
-| Komponen | Implementasi Desain Apple |
+| Aspek | Implementasi |
 | :--- | :--- |
-| **Tata Letak Desktop** | Model jendela 3-pane macOS: Toolbar atas transparan, Sidebar daftar dokumen Finder-style, Stage pratinjau tengah, dan Inspector Inset Grouped di kanan. |
-| **Tata Letak Mobile** | Pratinjau responsif di atas dengan kontrol yang tersimpan rapi dalam *Bottom Sheet Drawer* ber-grabber, dengan target sentuh minimal 44 piksel. |
-| **Warna Aksen Tunggal** | Biru Sistem Apple (`#007AFF` pada mode terang, `#0A84FF` pada mode gelap) untuk kontrol aktif dan aksi primer. |
-| **Tipografi Sistem** | Font stack `-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter"` dengan penomoran tabular (`tabular-nums`) untuk keselarasan angka metrik. |
-| **Material & Efek** | Material transparan (*backdrop-filter blur*) hanya diterapkan pada bilah navigasi, sementara panel kontrol menggunakan permukaan solid dengan garis tepi 1px yang bersih. |
+| **Desktop (`>= 1025px`)** | Tata letak 3-pane macOS: Sidebar daftar dokumen di kiri, Stage pratinjau besar di tengah dengan slider *Belah (Before/After)* & reset zoom `100%`, serta Inspector *Inset Grouped* di kanan. |
+| **Tablet (`768px`–`1024px`)** | Tata letak adaptif 2-pane/3-pane dengan bilah dokumen horizontal dan tombol *Tambah* yang tetap terjangkau. |
+| **Mobile (`<= 767px`)** | Pratinjau di atas + *Bottom Sheet Drawer* dengan detent (setengah/penuh), tab *Watermark / Sensor / Unduh*, target sentuh minimal `44px`, dan input `16px` untuk mencegah auto-zoom iOS Safari. |
+| **Mode Terang & Gelap** | Mengikuti `prefers-color-scheme` sistem secara otomatis atau toggle manual dengan adaptasi logo (`Tandain_logo.png` / `Tandain_logo_dark.png`). |
 
 ---
 
@@ -88,33 +86,23 @@ Antarmuka dirancang dengan estetika modern, tenang, dan presisi layaknya aplikas
 
 ### Prasyarat
 - [Node.js](https://nodejs.org/) (versi 18 ke atas disarankan)
-- Peramban web modern yang mendukung HTML5 Canvas dan Web Workers
+- Browser modern dengan dukungan HTML5 Canvas & Web Workers
 
-### 1. Klon Repositori
 ```bash
+# 1. Klon repositori
 git clone https://github.com/luthafiyyan/Tandain.git
 cd Tandain
-```
 
-### 2. Pasang Dependensi
-```bash
+# 2. Pasang dependensi
 npm install
-```
 
-### 3. Jalankan Server Pengembangan Lokal
-```bash
+# 3. Jalankan server pengembangan lokal
 npm run dev
-```
-Buka tautan lokal yang tampil di terminal (biasanya `http://localhost:5173`) pada peramban Anda.
 
-### 4. Membangun Berkas Distribusi Produksi
-```bash
+# 4. Build produksi (hasil tersimpan di dist/)
 npm run build
-```
-Hasil build produksi siap rilis akan disimpan di dalam direktori `dist/` dengan seluruh aset telah ter-bundle secara lokal.
 
-### 5. Menjalankan Pratinjau Build Produksi
-```bash
+# 5. Pratinjau build produksi
 npm run preview
 ```
 
@@ -122,26 +110,23 @@ npm run preview
 
 ## 🧪 Pengujian Otomatis
 
-Proyek ini dilengkapi rangkaian pengujian unit otomatis tanpa ketergantungan harness luar untuk memverifikasi fungsionalitas dan kepatuhan aturan keamanan:
-
 ```bash
-# 1. Rangkaian uji fungsionalitas inti, paritas watermark, storage hygiene, dan audit CSP
+# 1. Uji unit watermark (paritas, pola, auto-wrap), redaction, PDF/ZIP, hygiene, & audit CSP
 node test/run-tests.js
 
-# 2. Uji konsistensi densitas ubin watermark pada rasio landscape dan portrait
+# 2. Uji konsistensi densitas ubin watermark pada orientasi landscape & portrait
 node test/test-aspect-ratio.js
 
-# 3. Uji pembersihan segmen metadata EXIF (GPS, kamera, waktu)
+# 3. Uji penghapusan metadata EXIF (GPS, kamera, waktu)
 node test/test-exif.js
 ```
 
-### Matriks Pengujian:
-- [x] **Watermark Parity**: Proporsi ukuran font dan kerapatan ubin identik antara canvas pratinjau dan hasil ekspor resolusi tinggi.
-- [x] **Redaction Manager**: Koordinat normalisasi relatif `[0..1]`, manipulasi penambahan, seleksi, penggeseran, dan penghapusan kotak.
-- [x] **PDF Flattening**: Validasi sintaks berkas PDF keluaran via `pdf-lib`.
-- [x] **Batch ZIP Packaging**: Validasi integritas arsip ZIP multi-berkas via `JSZip`.
-- [x] **Storage Hygiene**: Memastikan tidak ada sisa berkas dokumen yang tersimpan di penyimpanan lokal peramban.
-- [x] **Audit CSP & Offline Assets**: Menjamin tidak ada permintaan HTTP/HTTPS ke server eksternal, Google Fonts, CDN, maupun analitik.
+### Matriks Pengujian Terverifikasi:
+- [x] **Watermark Parity & Anti-Overlap**: Skala font/jarak berbasis persentase, pola `single`/`cross`/`tiled`, dan auto-wrap teks panjang 120+ karakter tanpa tabrakan.
+- [x] **Redaction Manager**: Koordinat normalisasi `[0..1]`, tambah, pilih, geser, ubah ukuran, hapus, dan Undo/Redo.
+- [x] **PDF Flattening & Batch ZIP**: Validasi output biner `pdf-lib` dan `JSZip`.
+- [x] **Storage Hygiene & Audit CSP**: Nol berkas di `localStorage`, nol aset eksternal di `dist/`, `connect-src 'none'` terpasang.
+- [x] **EXIF Stripping**: Segmen metadata kamera/GPS terhapus 100% setelah rasterisasi ulang.
 
 ---
 
@@ -149,36 +134,50 @@ node test/test-exif.js
 
 ```
 tandain/
+├── docs/
+│   └── audit/                  # Screenshot kondisi awal & akhir audit responsivitas
 ├── public/
-│   ├── icons/                  # Ikon aplikasi vektor (SVG, 192px, 512px)
-│   ├── manifest.webmanifest    # Manifest konfigurasi PWA luring
-│   └── sw.js                   # Service Worker precache lokal
+│   ├── icons/                  # Logo light/dark, favicon, & ikon PWA
+│   ├── favicon.ico
+│   └── manifest.webmanifest    # Konfigurasi PWA offline
 ├── src/
 │   ├── core/
-│   │   ├── cleanup.js          # Rutinitas pelepasan memori & storage hygiene
-│   │   ├── exporter.js         # Generator ekspor PNG, JPG, PDF-lib, dan ZIP
-│   │   ├── loader.js           # Pengurai berkas gambar & pdfjs-dist
-│   │   ├── redact.js           # Mesin kotak sensor manual berkoordinat [0..1]
-│   │   └── watermark.js        # Fungsi tunggal kalkulasi dan rendering watermark
+│   │   ├── cleanup.js          # Pelepasan memori & storage hygiene
+│   │   ├── exporter.js         # Ekspor PNG, JPG (kualitas teratur), PDF, & ZIP (lazy-loaded)
+│   │   ├── loader.js           # Pembaca gambar EXIF-aware & PDF (pdfjs-dist lazy-loaded)
+│   │   ├── redact.js           # Mesin sensor manual koordinat relatif [0..1]
+│   │   └── watermark.js        # Engine tunggal watermark & auto word-wrap
 │   ├── styles/
-│   │   └── main.css            # Sistem token desain Apple HIG (macOS & iOS)
+│   │   ├── tokens.css          # Design tokens (warna WCAG AA, spasi 4/8px, radius, shadow)
+│   │   ├── components.css      # Komponen dasar (Button, SegmentedControl, Slider, Switch, Modal, Toast)
+│   │   └── main.css            # Tata letak aplikasi & media query desktop/tablet/mobile
 │   ├── ui/
-│   │   ├── presets.js          # Pengelola preset bawaan dan kustom lokal
-│   │   ├── preview.js          # Pratinjau canvas, split handle, dan gestur sentuh
-│   │   └── theme.js            # Sinkronisasi tema terang/gelap otomatis
-│   ├── sw.js                   # Sumber injeksi Service Worker PWA
-│   └── main.js                 # Pengendali alur antarmuka dan interaksi pengguna
+│   │   ├── presets.js          # Preset tujuan bawaan & kustom lokal
+│   │   ├── preview.js          # Pratinjau canvas, split slider, zoom, & gestur sentuh
+│   │   ├── sampleDoc.js        # Generator contoh KTP untuk uji cepat di browser
+│   │   ├── sidebar.js          # Render daftar dokumen aman (bebas XSS)
+│   │   ├── theme.js            # Sinkronisasi tema terang/gelap otomatis & ikon dinamis
+│   │   └── toast.js            # Notifikasi floating pill
+│   ├── sw.js                   # Sumber Service Worker PWA (InjectManifest)
+│   └── main.js                 # Pengendali alur aplikasi
 ├── test/
-│   ├── run-tests.js            # Uji unit fungsional, CSP audit, dan hygiene
-│   ├── test-aspect-ratio.js    # Uji konsistensi orientasi gambar
+│   ├── run-tests.js            # 9 pengujian unit & audit keamanan CSP
+│   ├── test-aspect-ratio.js    # Uji konsistensi orientasi landscape/portrait
 │   └── test-exif.js            # Uji sanitasi metadata EXIF
-├── index.html                  # Antarmuka macOS 3-pane & meta CSP ketat
+├── AUDIT.md                    # Laporan audit teknis & desain produk
+├── index.html                  # Halaman aplikasi utama & meta CSP ketat
 ├── package.json
 └── vite.config.js
 ```
 
 ---
 
+## 👨‍💻 Pengembang
+
+Dikembangkan dan dirawat oleh **[Luthafiyyan](https://www.threads.com/@luthafiyyan_)**.
+
+---
+
 ## 📄 Lisensi
 
-Didistribusikan di bawah lisensi [MIT](LICENSE). Anda bebas menggunakan, memodifikasi, dan mendistribusikan perangkat lunak ini baik untuk keperluan pribadi maupun komersial.
+Didistribusikan di bawah lisensi [MIT](LICENSE).
