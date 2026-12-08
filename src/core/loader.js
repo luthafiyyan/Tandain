@@ -68,7 +68,13 @@ export async function loadImageBitmap(file) {
  * @param {(progress: { current: number, total: number }) => void} [onProgress]
  * @returns {Promise<Array<{ pageNumber: number, width: number, height: number, bitmap: ImageBitmap }>>}
  */
-const MAX_PDF_PAGES = 100;
+export const MAX_PDF_PAGES = 100;
+
+export function validatePdfPageCount(numPages) {
+  if (numPages > MAX_PDF_PAGES) {
+    throw new Error(`PDF memiliki ${numPages} halaman (maksimal ${MAX_PDF_PAGES} halaman).`);
+  }
+}
 
 export async function loadPdfPages(file, onProgress) {
   const pdfjsLib = await getPdfJs();
@@ -83,9 +89,7 @@ export async function loadPdfPages(file, onProgress) {
 
   const pdf = await loadingTask.promise;
   const numPages = pdf.numPages;
-  if (numPages > MAX_PDF_PAGES) {
-    throw new Error(`PDF memiliki ${numPages} halaman (maksimal ${MAX_PDF_PAGES} halaman).`);
-  }
+  validatePdfPageCount(numPages);
   const pages = [];
 
   // Render scale: 2.0 untuk ketajaman tinggi dokumen

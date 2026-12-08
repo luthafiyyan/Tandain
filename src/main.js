@@ -14,8 +14,8 @@ import { DEFAULT_WATERMARK_SETTINGS, getTodayFormatted } from './core/watermark.
 import { RedactionManager } from './core/redact.js';
 import { DocumentPreview } from './ui/preview.js';
 import { loadDocument } from './core/loader.js';
-import { exportDocument, exportBatchAsZip, triggerDownload } from './core/exporter.js';
 import { fullMemoryCleanup } from './core/cleanup.js';
+import { setupDownloadControls } from './ui/exportController.js';
 
 // ==========================================
 // STATE APLIKASI (Hanya hidup di RAM)
@@ -27,10 +27,19 @@ let watermarkSettings = {
   color: '#C8372D'
 };
 let redactionManager = new RedactionManager();
-let exportFormat = 'png';
-let jpgQuality = 0.92;
 let preview = null;
 let currentZoom = 1.0;
+
+function syncExtraProtectionToggle() {
+  const checkExtraProtection = document.getElementById('checkExtraProtection');
+  if (checkExtraProtection) {
+    checkExtraProtection.checked = Boolean(
+      watermarkSettings.securityMesh &&
+      watermarkSettings.dynamicJitter &&
+      watermarkSettings.strokeOutline
+    );
+  }
+}
 
 function clearActivePresetHighlight() {
   document.querySelectorAll('.preset-chip-wrap').forEach(w => {
@@ -428,6 +437,7 @@ function updateSidebarList() {
 function removeDocAt(idx) {
   if (idx < 0 || idx >= loadedDocuments.length) return;
   const doc = loadedDocuments[idx];
+  redactionManager.removeDocument(doc.id);
   fullMemoryCleanup([doc], []);
   loadedDocuments.splice(idx, 1);
 
@@ -903,7 +913,13 @@ function setupControlPanel() {
   });
 
   setupAdvancedSliders();
-  setupDownloadControls();
+  setupDownloadControls({
+    getState: () => ({ loadedDocuments, activeDocIndex, redactionManager, watermarkSettings }),
+    showToast,
+    showProcessingOverlay,
+    updateProcessingOverlay,
+    hideProcessingOverlay
+  });
 }
 
 function renderPresetChips(activeId = null) {
@@ -1010,13 +1026,7 @@ function applyPresetSettings(newSettings) {
   if (checkOutline) checkOutline.checked = Boolean(watermarkSettings.strokeOutline);
   if (checkSecurityMesh) checkSecurityMesh.checked = Boolean(watermarkSettings.securityMesh);
   if (checkDynamicJitter) checkDynamicJitter.checked = Boolean(watermarkSettings.dynamicJitter);
-  if (checkExtraProtection) {
-    checkExtraProtection.checked = Boolean(
-      watermarkSettings.securityMesh &&
-      watermarkSettings.dynamicJitter &&
-      watermarkSettings.strokeOutline
-    );
-  }
+  syncExtraProtectionToggle();
 
   // Pola
   const activePattern = watermarkSettings.pattern || 'tiled';
@@ -1087,16 +1097,6 @@ function setupAdvancedSliders() {
     clearActivePresetHighlight();
     preview.setWatermarkSettings(watermarkSettings);
   });
-
-  const syncExtraProtectionToggle = () => {
-    if (checkExtraProtection) {
-      checkExtraProtection.checked = Boolean(
-        watermarkSettings.securityMesh &&
-        watermarkSettings.dynamicJitter &&
-        watermarkSettings.strokeOutline
-      );
-    }
-  };
 
   checkOutline?.addEventListener('change', (e) => {
     watermarkSettings.strokeOutline = e.target.checked;
@@ -1217,170 +1217,6 @@ function setupAdvancedSliders() {
       closeSaveModal();
     }
   });
-}
-
-// ==========================================
-// UNDUH & EKSPOR DOKUMEN
-// ==========================================
-function setupDownloadControls() {
-  const formatBtns = document.querySelectorAll('.format-btn');
-  const qualityBtns = document.querySelectorAll('.quality-btn');
-  const jpgQualityRow = document.getElementById('jpgQualityRow');
-  const formatHintText = document.getElementById('formatHintText');
-  const formatLabel = document.getElementById('downloadFormatLabel');
-  const btnDownload = document.getElementById('btnDownloadActive');
-  const btnDownloadTop = document.getElementById('btnDownloadActiveTop');
-  const btnShare = document.getElementById('btnShareActive');
-  const btnBatchZip = document.getElementById('btnDownloadBatchZip');
-  const btnBatchZipCompact = document.getElementById('btnDownloadBatchZipCompact');
-
-  const FORMAT_HINTS = {
-    png: 'Tajam tanpa kompresi. Metadata EXIF otomatis dihapus.',
-    jpg: 'Ukuran berkas lebih kecil, cocok untuk batas unggah formulir online.',
-    pdf: 'Siap cetak dan gabung multi-halaman. Seluruh teks diratakan (flattened).'
-  };
-
-  if (btnShare && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
-    btnShare.style.display = 'inline-flex';
-  }
-
-  formatBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      formatBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      exportFormat = btn.getAttribute('data-format') || 'png';
-      if (formatLabel) formatLabel.textContent = exportFormat.toUpperCase();
-      if (jpgQualityRow) jpgQualityRow.style.display = exportFormat === 'jpg' ? 'flex' : 'none';
-      if (formatHintText) formatHintText.textContent = FORMAT_HINTS[exportFormat] || FORMAT_HINTS.png;
-    });
-  });
-
-  qualityBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      qualityBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      jpgQuality = parseFloat(btn.getAttribute('data-quality')) || 0.92;
-    });
-  });
-
-  async function executeDownload() {
-    const doc = loadedDocuments[activeDocIndex];
-    if (!doc) return;
-
-    if (btnDownload) btnDownload.disabled = true;
-    if (btnDownloadTop) btnDownloadTop.disabled = true;
-
-    const isHeavyExport = Boolean(doc.isPdf || exportFormat === 'pdf');
-    let overlayTimer = null;
-    if (isHeavyExport) {
-      showProcessingOverlay('Menyiapkan Dokumen', `Merender ${doc.name}...`);
-    } else {
-      overlayTimer = setTimeout(() => {
-        showProcessingOverlay('Menyiapkan Dokumen', `Merender ${doc.name}...`);
-      }, 180);
-    }
-
-    try {
-      const { blob, filename } = await exportDocument(doc, redactionManager, watermarkSettings, exportFormat, undefined, { jpgQuality });
-      triggerDownload(blob, filename);
-      showToast(`Tersimpan: ${filename}`);
-    } catch (err) {
-      console.error(err);
-      showToast('Gagal memproses dokumen.');
-    } finally {
-      if (overlayTimer) clearTimeout(overlayTimer);
-      hideProcessingOverlay();
-      if (btnDownload) btnDownload.disabled = false;
-      if (btnDownloadTop) btnDownloadTop.disabled = false;
-    }
-  }
-
-  async function executeShare() {
-    const doc = loadedDocuments[activeDocIndex];
-    if (!doc) return;
-    if (btnShare) btnShare.disabled = true;
-
-    const isHeavyExport = Boolean(doc.isPdf || exportFormat === 'pdf');
-    let overlayTimer = null;
-    if (isHeavyExport) {
-      showProcessingOverlay('Menyiapkan Dokumen', `Memproses ${doc.name}...`);
-    } else {
-      overlayTimer = setTimeout(() => {
-        showProcessingOverlay('Menyiapkan Dokumen', `Memproses ${doc.name}...`);
-      }, 180);
-    }
-
-    try {
-      const { blob, filename } = await exportDocument(doc, redactionManager, watermarkSettings, exportFormat, undefined, { jpgQuality });
-      hideProcessingOverlay();
-      const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: filename });
-      } else {
-        triggerDownload(blob, filename);
-        showToast(`Tersimpan: ${filename}`);
-      }
-    } catch (err) {
-      if (err?.name !== 'AbortError') {
-        console.error(err);
-        showToast('Gagal membagikan dokumen.');
-      }
-    } finally {
-      if (overlayTimer) clearTimeout(overlayTimer);
-      hideProcessingOverlay();
-      if (btnShare) btnShare.disabled = false;
-    }
-  }
-
-  btnDownload?.addEventListener('click', executeDownload);
-  btnDownloadTop?.addEventListener('click', executeDownload);
-  btnShare?.addEventListener('click', executeShare);
-
-  async function executeBatchZip() {
-    if (loadedDocuments.length === 0) return;
-
-    if (btnBatchZip) btnBatchZip.disabled = true;
-    if (btnBatchZipCompact) btnBatchZipCompact.disabled = true;
-    const progressBox = document.getElementById('exportProgressBox');
-    const progressBar = document.getElementById('exportProgressBar');
-    const progressText = document.getElementById('exportProgressText');
-    const progressPercent = document.getElementById('exportProgressPercent');
-
-    if (progressBox) progressBox.style.display = 'block';
-    showProcessingOverlay('Membuat Arsip ZIP', `Memproses ${loadedDocuments.length} dokumen...`, 0);
-
-    try {
-      const zipBlob = await exportBatchAsZip(
-        loadedDocuments,
-        redactionManager,
-        watermarkSettings,
-        exportFormat,
-        (text, percent) => {
-          if (progressText) progressText.textContent = text;
-          if (progressPercent) progressPercent.textContent = `${percent}%`;
-          if (progressBar) progressBar.style.width = `${percent}%`;
-          updateProcessingOverlay(text, percent);
-        },
-        { jpgQuality }
-      );
-
-      triggerDownload(zipBlob, `tandain_dokumen_${Date.now()}.zip`);
-      showToast('Semua dokumen berhasil diunduh dalam ZIP.');
-    } catch (err) {
-      console.error(err);
-      showToast('Gagal membuat arsip ZIP.');
-    } finally {
-      hideProcessingOverlay();
-      if (btnBatchZip) btnBatchZip.disabled = false;
-      if (btnBatchZipCompact) btnBatchZipCompact.disabled = false;
-      setTimeout(() => {
-        if (progressBox) progressBox.style.display = 'none';
-      }, 3000);
-    }
-  }
-
-  btnBatchZip?.addEventListener('click', executeBatchZip);
-  btnBatchZipCompact?.addEventListener('click', executeBatchZip);
 }
 
 // ==========================================

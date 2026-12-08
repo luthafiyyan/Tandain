@@ -142,6 +142,30 @@ export class RedactionManager {
   }
 
   /**
+   * Hapus seluruh kotak dan riwayat Undo/Redo milik satu dokumen
+   * @param {string} docId
+   */
+  removeDocument(docId) {
+    if (!docId) return;
+    const prefix = `${docId}_`;
+    for (const key of Array.from(this.boxesMap.keys())) {
+      if (key.startsWith(prefix)) {
+        const boxes = this.boxesMap.get(key);
+        if (this.selectedBoxId && boxes?.some(b => b.id === this.selectedBoxId)) {
+          this.selectedBoxId = null;
+        }
+        this.boxesMap.delete(key);
+      }
+    }
+    for (const key of Array.from(this.undoStacks.keys())) {
+      if (key.startsWith(prefix)) this.undoStacks.delete(key);
+    }
+    for (const key of Array.from(this.redoStacks.keys())) {
+      if (key.startsWith(prefix)) this.redoStacks.delete(key);
+    }
+  }
+
+  /**
    * Hit test pada canvas preview
    * @param {string} fileKey
    * @param {number} normX Relatif 0..1

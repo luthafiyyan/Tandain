@@ -78,7 +78,7 @@ export async function renderFullPageCanvas(pageObj, redactionBoxes, watermarkSet
 /**
  * Bersihkan ekstensi dari nama file asli
  */
-function getBaseName(filename) {
+export function getBaseName(filename) {
   const withoutExt = String(filename || 'dokumen').replace(/\.[^/.]+$/, '');
   const sanitized = withoutExt
     .replace(/[\\/]+/g, '_')
@@ -86,6 +86,19 @@ function getBaseName(filename) {
     .replace(/[:*?"<>|\x00-\x1f]/g, '_')
     .replace(/^_+|_+$/g, '');
   return sanitized || 'dokumen';
+}
+
+export function makeUniqueFilename(filename, usedNames) {
+  const count = usedNames.get(filename) || 0;
+  let uniqueName = filename;
+  if (count > 0) {
+    const dotIdx = filename.lastIndexOf('.');
+    uniqueName = dotIdx > 0
+      ? `${filename.slice(0, dotIdx)} (${count + 1})${filename.slice(dotIdx)}`
+      : `${filename} (${count + 1})`;
+  }
+  usedNames.set(filename, count + 1);
+  return uniqueName;
 }
 
 /**
@@ -185,16 +198,7 @@ export async function exportBatchAsZip(docs, redactionManager, watermarkSettings
     }
 
     const { blob, filename } = await exportDocument(doc, redactionManager, watermarkSettings, format, undefined, options);
-    const count = usedNames.get(filename) || 0;
-    let uniqueName = filename;
-    if (count > 0) {
-      const dotIdx = filename.lastIndexOf('.');
-      uniqueName = dotIdx > 0
-        ? `${filename.slice(0, dotIdx)} (${count + 1})${filename.slice(dotIdx)}`
-        : `${filename} (${count + 1})`;
-    }
-    usedNames.set(filename, count + 1);
-    zip.file(uniqueName, blob);
+    zip.file(makeUniqueFilename(filename, usedNames), blob);
   }
 
   if (onProgress) onProgress('Mengompres arsip ZIP...', 95);

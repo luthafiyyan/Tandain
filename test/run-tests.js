@@ -18,6 +18,8 @@ import JSZip from 'jszip';
 import { renderWatermark, DEFAULT_WATERMARK_SETTINGS, getTodayFormatted } from '../src/core/watermark.js';
 import { RedactionManager, renderRedactions } from '../src/core/redact.js';
 import { fullMemoryCleanup } from '../src/core/cleanup.js';
+import { getBaseName, makeUniqueFilename } from '../src/core/exporter.js';
+import { validatePdfPageCount, MAX_PDF_PAGES } from '../src/core/loader.js';
 
 let passedTests = 0;
 let failedTests = 0;
@@ -315,6 +317,16 @@ test('Redaction: Koordinat relatif [0..1], add, hit-test, resize, delete', () =>
   assert.strictEqual(deleted, true);
   assert.strictEqual(rm.getBoxes(fileKey).length, 0);
   assert.strictEqual(rm.selectedBoxId, null);
+
+  // Verifikasi removeDocument membersihkan boxesMap, undoStacks, redoStacks untuk dokumen terkait saja
+  rm.addBox('docA_p0', { x: 0.1, y: 0.1, width: 0.2, height: 0.2 });
+  rm.undo('docA_p0');
+  rm.addBox('docB_p0', { x: 0.2, y: 0.2, width: 0.2, height: 0.2 });
+  rm.removeDocument('docA');
+  assert.strictEqual(rm.boxesMap.has('docA_p0'), false);
+  assert.strictEqual(rm.undoStacks.has('docA_p0'), false);
+  assert.strictEqual(rm.redoStacks.has('docA_p0'), false);
+  assert.strictEqual(rm.boxesMap.has('docB_p0'), true);
 });
 
 // ===================================================
@@ -353,6 +365,20 @@ await asyncTest('Exporter: Batch ZIP packaging via JSZip', async () => {
   assert.strictEqual(zipBuffer[0], 0x50);
   assert.strictEqual(zipBuffer[1], 0x4b);
   console.log(`   ZIP valid dihasilkan (${zipBuffer.length} bytes)`);
+});
+
+test('Security: Sanitasi nama berkas ZIP, deduplikasi duplikat, dan batas halaman PDF', () => {
+  assert.strictEqual(getBaseName('../../folder\\ktp:scan?.png'), 'folder_ktp_scan');
+  const used = new Map();
+  assert.strictEqual(makeUniqueFilename('ktp_watermarked.png', used), 'ktp_watermarked.png');
+  assert.strictEqual(makeUniqueFilename('ktp_watermarked.png', used), 'ktp_watermarked (2).png');
+  assert.strictEqual(makeUniqueFilename('ktp_watermarked.png', used), 'ktp_watermarked (3).png');
+
+  validatePdfPageCount(MAX_PDF_PAGES);
+  assert.throws(
+    () => validatePdfPageCount(MAX_PDF_PAGES + 1),
+    (err) => err.message.includes('maksimal') && err.message.includes('halaman')
+  );
 });
 
 // ===================================================
