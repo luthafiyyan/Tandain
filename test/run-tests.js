@@ -439,9 +439,10 @@ test('Audit CSP & Dist: Tidak ada external script, CDN, atau Google Fonts di dis
   assert(cspContent.includes("object-src 'none'"), "CSP harus object-src 'none'");
   assert(cspContent.includes("base-uri 'none'"), "CSP harus base-uri 'none'");
 
-  // 2. Verifikasi tidak ada URL aset eksternal (http:// atau https://), kecuali XML namespace & link profil pengembang
+  // 2. Verifikasi tidak ada URL aset eksternal (http:// atau https://), kecuali XML namespace & link profil/dukungan pengembang
   const externalUrls = html.match(/https?:\/\/[^"'\s>]+/g) || [];
-  const externalHttp = externalUrls.filter(u => !u.includes('w3.org') && u !== 'https://www.threads.com/@luthafiyyan_');
+  const allowedProfileUrls = new Set(['https://www.threads.com/@luthafiyyan_', 'https://teer.id/luthafiyyan']);
+  const externalHttp = externalUrls.filter(u => !u.includes('w3.org') && !allowedProfileUrls.has(u));
   assert.strictEqual(externalHttp.length, 0, `Tidak boleh ada URL eksternal di HTML: ${externalHttp.join(', ')}`);
 
   // 3. Verifikasi file CSS dist tidak memuat url eksternal

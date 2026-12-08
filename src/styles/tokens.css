@@ -5,6 +5,7 @@
  */
 
 :root {
+  color-scheme: light;
   /* =========================================
      1. TIPOGRAFI
      ========================================= */
@@ -95,6 +96,7 @@
    ========================================= */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --accent: #FF6B4A;
     --accent-hover: #FF856B;
     --accent-active: #E0431D;
@@ -140,6 +142,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --accent: #FF6B4A;
   --accent-hover: #FF856B;
   --accent-active: #E0431D;

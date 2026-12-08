@@ -416,6 +416,8 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
   background-size: 20px 20px;
   position: relative;
   overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--separator) transparent;
   display: flex;
   flex-direction: column;
   padding: 20px;
@@ -1538,6 +1540,65 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
   }
 }
 
+/* Tombol Dukungan Mengambang (Dukung Pengembang) */
+.support-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 44px;
+  z-index: 40;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #FACC15;
+  color: #1F2937;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.2s var(--ease-apple), background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (hover: hover) {
+  .support-fab:hover {
+    background: #EAB308;
+    transform: scale(1.06);
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+.support-fab:active {
+  transform: scale(0.95);
+}
+
+.support-fab-tooltip {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: var(--toast-bg);
+  color: var(--toast-text);
+  border: 1px solid var(--card-border);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.support-fab:hover .support-fab-tooltip,
+.support-fab:focus-visible .support-fab-tooltip {
+  opacity: 1;
+}
+
+body:has(#appWorkspace:not(.is-empty)) .support-fab {
+  display: none;
+}
+
 /* ===================================================
    11. ANIMASI & TRANSISI
    =================================================== */
@@ -1838,6 +1899,11 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
     text-align: center;
   }
 
+  .support-fab {
+    right: 16px;
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  }
+
   /* Toolbar ringkas ala iOS Navigation Bar */
   .app-toolbar {
     height: 50px;
@@ -2006,7 +2072,7 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
   }
 
   .empty-dropzone {
-    padding: 4px 2px 12px;
+    padding: 4px 2px 72px;
     width: 100%;
     max-width: 100%;
     margin: 0;
