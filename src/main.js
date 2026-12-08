@@ -176,6 +176,7 @@ function setupFileInputs() {
   const dropzoneCard = document.getElementById('dropzoneCard');
   const fileInput = document.getElementById('fileInput');
   const btnBrowse = document.getElementById('btnBrowseFile');
+  const btnBrowseBottom = document.getElementById('btnBrowseFileBottom');
   const btnSample = document.getElementById('btnSampleDoc');
   const btnAddMore = document.getElementById('btnAddMoreDocs');
   const btnAddMoreCompact = document.getElementById('btnAddMoreDocsCompact');
@@ -185,21 +186,13 @@ function setupFileInputs() {
     fileInput?.click();
   });
 
+  btnBrowseBottom?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    fileInput?.click();
+  });
+
   btnAddMore?.addEventListener('click', () => fileInput?.click());
   btnAddMoreCompact?.addEventListener('click', () => fileInput?.click());
-
-  dropzoneCard?.addEventListener('click', (e) => {
-    if (e.target !== btnBrowse && e.target !== btnSample) {
-      fileInput?.click();
-    }
-  });
-
-  dropzoneCard?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      fileInput?.click();
-    }
-  });
 
   ['dragenter', 'dragover'].forEach(name => {
     dropzoneCard?.addEventListener(name, (e) => {
@@ -937,7 +930,17 @@ function renderPresetChips(activeId = null) {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = 'preset-chip-btn';
-    chip.textContent = p.name;
+
+    const swatch = document.createElement('span');
+    swatch.className = 'preset-chip-swatch';
+    swatch.setAttribute('aria-hidden', 'true');
+    swatch.style.backgroundColor = p.settings?.color || '#C8372D';
+
+    const label = document.createElement('span');
+    label.textContent = p.name;
+
+    chip.appendChild(swatch);
+    chip.appendChild(label);
     chip.setAttribute('aria-pressed', String(isActive));
 
     chip.addEventListener('click', () => {

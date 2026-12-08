@@ -51,43 +51,43 @@
   /* =========================================
      4. WARNA — LIGHT MODE (WCAG 2.2 AA >= 4.5:1)
      ========================================= */
-  --accent: #0066D6;
-  --accent-hover: #0052AD;
-  --accent-active: #00428A;
-  --accent-fill: #0066D6;
-  --accent-fill-hover: #0052AD;
-  --accent-subtle: rgba(0, 102, 214, 0.1);
-  --accent-border: rgba(0, 102, 214, 0.28);
+  --accent: #D6360F;
+  --accent-hover: #B82B09;
+  --accent-active: #992206;
+  --accent-fill: #D6360F;
+  --accent-fill-hover: #B82B09;
+  --accent-subtle: rgba(214, 54, 15, 0.09);
+  --accent-border: rgba(214, 54, 15, 0.28);
 
   --destructive: #C92A20;
   --destructive-hover: #A61E15;
   --destructive-subtle: rgba(201, 42, 32, 0.08);
 
-  --status-safe: #1F8A3D;
+  --status-safe: #15803D;
 
-  --bg-window: #F5F5F7;
+  --bg-window: #F6F5F1;
   --bg-surface: #FFFFFF;
-  --bg-secondary: #EFEFF4;
-  --bg-tertiary: #E5E5EA;
-  --bg-sidebar: rgba(245, 245, 247, 0.88);
-  --bg-toolbar: rgba(245, 245, 247, 0.88);
-  --bg-stage: #EBEBF0;
+  --bg-secondary: #ECEAE3;
+  --bg-tertiary: #E2DFD5;
+  --bg-sidebar: rgba(255, 255, 255, 0.92);
+  --bg-toolbar: rgba(246, 245, 241, 0.88);
+  --bg-stage: #EAE8E1;
 
-  --separator: rgba(0, 0, 0, 0.1);
-  --separator-subtle: rgba(0, 0, 0, 0.05);
-  --card-border: rgba(0, 0, 0, 0.1);
+  --separator: rgba(15, 23, 42, 0.11);
+  --separator-subtle: rgba(15, 23, 42, 0.06);
+  --card-border: rgba(15, 23, 42, 0.11);
 
-  --text-primary: #1D1D1F;
-  --text-secondary: #515156;
-  --text-tertiary: #636369;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-tertiary: #64748B;
   --text-on-accent: #FFFFFF;
 
-  --slider-track: rgba(120, 120, 128, 0.24);
-  --segmented-bg: rgba(118, 118, 128, 0.14);
+  --slider-track: rgba(15, 23, 42, 0.18);
+  --segmented-bg: rgba(15, 23, 42, 0.08);
   --segmented-active: #FFFFFF;
-  --toast-bg: rgba(29, 29, 31, 0.92);
+  --toast-bg: rgba(15, 23, 42, 0.94);
   --toast-text: #FFFFFF;
-  --focus-ring: 0 0 0 3px rgba(0, 102, 214, 0.35);
+  --focus-ring: 0 0 0 3px rgba(214, 54, 15, 0.28);
 }
 
 /* =========================================
@@ -95,43 +95,43 @@
    ========================================= */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --accent: #4DA3FF;
-    --accent-hover: #70B5FF;
-    --accent-active: #2E8BFF;
-    --accent-fill: #0066D6;
-    --accent-fill-hover: #0A74E6;
-    --accent-subtle: rgba(77, 163, 255, 0.16);
-    --accent-border: rgba(77, 163, 255, 0.34);
+    --accent: #FF6B4A;
+    --accent-hover: #FF856B;
+    --accent-active: #E0431D;
+    --accent-fill: #E0431D;
+    --accent-fill-hover: #F0522B;
+    --accent-subtle: rgba(255, 107, 74, 0.16);
+    --accent-border: rgba(255, 107, 74, 0.34);
 
     --destructive: #FF6961;
     --destructive-hover: #FF8A84;
     --destructive-subtle: rgba(255, 105, 97, 0.14);
 
-    --status-safe: #32D74B;
+    --status-safe: #22C55E;
 
-    --bg-window: #000000;
-    --bg-surface: #1C1C1E;
-    --bg-secondary: #2C2C2E;
-    --bg-tertiary: #3A3A3C;
-    --bg-sidebar: rgba(28, 28, 30, 0.88);
-    --bg-toolbar: rgba(28, 28, 30, 0.88);
-    --bg-stage: #111215;
+    --bg-window: #0B0D13;
+    --bg-surface: #141821;
+    --bg-secondary: #1D2230;
+    --bg-tertiary: #272E40;
+    --bg-sidebar: rgba(20, 24, 33, 0.92);
+    --bg-toolbar: rgba(11, 13, 19, 0.88);
+    --bg-stage: #0E1118;
 
-    --separator: rgba(255, 255, 255, 0.14);
-    --separator-subtle: rgba(255, 255, 255, 0.08);
-    --card-border: rgba(255, 255, 255, 0.12);
+    --separator: rgba(255, 255, 255, 0.12);
+    --separator-subtle: rgba(255, 255, 255, 0.06);
+    --card-border: rgba(255, 255, 255, 0.11);
 
-    --text-primary: #F5F5F7;
-    --text-secondary: #AEAEB2;
-    --text-tertiary: #98989D;
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-tertiary: #64748B;
     --text-on-accent: #FFFFFF;
 
-    --slider-track: rgba(142, 142, 147, 0.38);
-    --segmented-bg: rgba(118, 118, 128, 0.28);
-    --segmented-active: #3A3A3C;
-    --toast-bg: rgba(44, 44, 46, 0.94);
-    --toast-text: #F5F5F7;
-    --focus-ring: 0 0 0 3px rgba(77, 163, 255, 0.4);
+    --slider-track: rgba(148, 163, 184, 0.32);
+    --segmented-bg: rgba(148, 163, 184, 0.16);
+    --segmented-active: #272E40;
+    --toast-bg: rgba(20, 24, 33, 0.96);
+    --toast-text: #F8FAFC;
+    --focus-ring: 0 0 0 3px rgba(255, 107, 74, 0.38);
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
     --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.35);
@@ -140,43 +140,43 @@
 }
 
 [data-theme="dark"] {
-  --accent: #4DA3FF;
-  --accent-hover: #70B5FF;
-  --accent-active: #2E8BFF;
-  --accent-fill: #0066D6;
-  --accent-fill-hover: #0A74E6;
-  --accent-subtle: rgba(77, 163, 255, 0.16);
-  --accent-border: rgba(77, 163, 255, 0.34);
+  --accent: #FF6B4A;
+  --accent-hover: #FF856B;
+  --accent-active: #E0431D;
+  --accent-fill: #E0431D;
+  --accent-fill-hover: #F0522B;
+  --accent-subtle: rgba(255, 107, 74, 0.16);
+  --accent-border: rgba(255, 107, 74, 0.34);
 
   --destructive: #FF6961;
   --destructive-hover: #FF8A84;
   --destructive-subtle: rgba(255, 105, 97, 0.14);
 
-  --status-safe: #32D74B;
+  --status-safe: #22C55E;
 
-  --bg-window: #000000;
-  --bg-surface: #1C1C1E;
-  --bg-secondary: #2C2C2E;
-  --bg-tertiary: #3A3A3C;
-  --bg-sidebar: rgba(28, 28, 30, 0.88);
-  --bg-toolbar: rgba(28, 28, 30, 0.88);
-  --bg-stage: #111215;
+  --bg-window: #0B0D13;
+  --bg-surface: #141821;
+  --bg-secondary: #1D2230;
+  --bg-tertiary: #272E40;
+  --bg-sidebar: rgba(20, 24, 33, 0.92);
+  --bg-toolbar: rgba(11, 13, 19, 0.88);
+  --bg-stage: #0E1118;
 
-  --separator: rgba(255, 255, 255, 0.14);
-  --separator-subtle: rgba(255, 255, 255, 0.08);
-  --card-border: rgba(255, 255, 255, 0.12);
+  --separator: rgba(255, 255, 255, 0.12);
+  --separator-subtle: rgba(255, 255, 255, 0.06);
+  --card-border: rgba(255, 255, 255, 0.11);
 
-  --text-primary: #F5F5F7;
-  --text-secondary: #AEAEB2;
-  --text-tertiary: #98989D;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-tertiary: #64748B;
   --text-on-accent: #FFFFFF;
 
-  --slider-track: rgba(142, 142, 147, 0.38);
-  --segmented-bg: rgba(118, 118, 128, 0.28);
-  --segmented-active: #3A3A3C;
-  --toast-bg: rgba(44, 44, 46, 0.94);
-  --toast-text: #F5F5F7;
-  --focus-ring: 0 0 0 3px rgba(77, 163, 255, 0.4);
+  --slider-track: rgba(148, 163, 184, 0.32);
+  --segmented-bg: rgba(148, 163, 184, 0.16);
+  --segmented-active: #272E40;
+  --toast-bg: rgba(20, 24, 33, 0.96);
+  --toast-text: #F8FAFC;
+  --focus-ring: 0 0 0 3px rgba(255, 107, 74, 0.38);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
   --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.35);

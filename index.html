@@ -8,7 +8,7 @@
   
   <title>Tandain — Watermark & Sensor Dokumen</title>
   <meta name="description" content="Tandain dokumenmu. File tetap di perangkatmu. KTP, KK, NPWP, ijazah. Tanpa upload, tanpa akun." />
-  <meta name="theme-color" content="#F5F5F7" />
+  <meta name="theme-color" content="#F6F5F1" />
 
   <link rel="icon" type="image/png" href="./icons/Tandain_Favicon.png" />
   <link rel="shortcut icon" href="./favicon.ico" />
@@ -103,19 +103,168 @@
     <!-- Pane 2: Area Tengah (Pratinjau Dokumen / Dropzone Polos) -->
     <main class="app-stage" aria-label="Area Kerja Dokumen">
 
-      <!-- Keadaan Kosong: Dropzone Polos -->
-      <div id="dropzoneCard" class="empty-dropzone" role="button" tabindex="0" aria-label="Pilih dokumen">
-        <div class="dropzone-box">
-          <h1 class="dropzone-title">Tarik dokumen ke sini</h1>
-          <p class="dropzone-sub">KTP, KK, NPWP, ijazah. JPG, PNG, WEBP, PDF.</p>
-          <p class="dropzone-privacy">Diproses 100% di perangkat ini. Berkas tidak pernah diunggah ke server.</p>
-          <div class="dropzone-actions">
-            <button id="btnBrowseFile" type="button" class="btn-filled">Pilih Berkas</button>
-            <button id="btnSampleDoc" type="button" class="btn-plain">Coba dengan contoh dokumen</button>
+      <!-- Keadaan Kosong: Studio Hero Landing -->
+      <div id="dropzoneCard" class="empty-dropzone">
+        <div class="dropzone-grid">
+          <div class="dropzone-box">
+            <div class="hero-badge">
+              <span class="status-indicator" aria-hidden="true"></span>
+              <span>100% Offline di Perangkat &middot; Tanpa Upload</span>
+            </div>
+            <h1 class="dropzone-title">Tandai &amp; sensor dokumen <span class="hero-title-accent">tanpa kirim ke server.</span></h1>
+            <p class="dropzone-sub">Lindungi KTP, KK, NPWP, dan ijazah dengan watermark anti-AI, sensor NIK permanen, dan penghapusan metadata EXIF otomatis.</p>
+            <div class="dropzone-actions">
+              <button id="btnBrowseFile" type="button" class="btn-filled btn-hero-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Pilih Berkas</span>
+              </button>
+              <button id="btnSampleDoc" type="button" class="btn-tinted btn-hero-secondary">Coba Contoh KTP</button>
+            </div>
+            <div class="hero-formats" aria-label="Format yang didukung">
+              <span class="format-tag">JPG</span>
+              <span class="format-tag">PNG</span>
+              <span class="format-tag">WEBP</span>
+              <span class="format-tag">PDF</span>
+              <span class="format-meta">Maks. 50 MB &middot; 100 hal</span>
+            </div>
+            <input type="file" id="fileInput" multiple accept="image/jpeg,image/png,image/webp,application/pdf" style="display: none;" />
           </div>
-          <p class="dropzone-steps">1. Pilih berkas &middot; 2. Atur watermark &amp; sensor &middot; 3. Unduh tanpa metadata</p>
-          <input type="file" id="fileInput" multiple accept="image/jpeg,image/png,image/webp,application/pdf" style="display: none;" />
+
+          <!-- Kolom Kanan: Area Dropzone Visual + Kartu Dokumen Berstempel -->
+          <div class="hero-visual" aria-hidden="true">
+            <div class="hero-drop-frame">
+              <div class="hero-doc-card">
+                <div class="hero-doc-wm-layer">
+                  <span>HANYA UNTUK VERIFIKASI</span>
+                  <span>HANYA UNTUK VERIFIKASI</span>
+                  <span>HANYA UNTUK VERIFIKASI</span>
+                </div>
+                <div class="hero-doc-header">
+                  <span class="hero-doc-kicker">DOKUMEN IDENTITAS</span>
+                  <span class="hero-doc-chip">EXIF BERSIH</span>
+                </div>
+                <div class="hero-doc-body">
+                  <div class="hero-doc-lines">
+                    <div class="hero-doc-nik">
+                      <span class="hero-doc-label">NIK</span>
+                      <span class="hero-redact-bar"></span>
+                    </div>
+                    <div class="hero-line w-85"></div>
+                    <div class="hero-line w-70"></div>
+                    <div class="hero-line w-60"></div>
+                  </div>
+                  <div class="hero-doc-avatar"></div>
+                </div>
+                <div class="hero-doc-footer">
+                  <span>Watermark + Sensor Aktif</span>
+                  <span class="hero-stamp-pill">TERLINDUNGI</span>
+                </div>
+              </div>
+              <p class="hero-drop-hint">Tarik &amp; lepas berkas ke sini, atau klik tombol <strong>Pilih Berkas</strong></p>
+            </div>
+          </div>
         </div>
+
+        <!-- Alur Kerja 3 Langkah -->
+        <div class="hero-steps-bar" aria-label="Alur penggunaan">
+          <div class="hero-step-item">
+            <span class="hero-step-num">1</span>
+            <span>Pilih atau tarik berkas</span>
+          </div>
+          <span class="hero-step-sep" aria-hidden="true">&rarr;</span>
+          <div class="hero-step-item">
+            <span class="hero-step-num">2</span>
+            <span>Atur watermark &amp; sensor</span>
+          </div>
+          <span class="hero-step-sep" aria-hidden="true">&rarr;</span>
+          <div class="hero-step-item">
+            <span class="hero-step-num">3</span>
+            <span>Unduh bersih tanpa EXIF</span>
+          </div>
+        </div>
+
+        <!-- 3 Pilar Keamanan Dokumen -->
+        <div class="hero-pillars" aria-hidden="true">
+          <div class="hero-pillar-card">
+            <span class="pillar-kicker">01 &middot; WATERMARK</span>
+            <strong class="pillar-title">Proteksi Anti-AI</strong>
+            <span class="pillar-desc">Pola penuh atau silang dengan jaring pengaman &amp; variasi acak per cap.</span>
+          </div>
+          <div class="hero-pillar-card">
+            <span class="pillar-kicker">02 &middot; SENSOR</span>
+            <strong class="pillar-title">Sensor NIK Permanen</strong>
+            <span class="pillar-desc">Tutup data sensitif dengan kotak hitam yang menyatu ke piksel ekspor.</span>
+          </div>
+          <div class="hero-pillar-card">
+            <span class="pillar-kicker">03 &middot; PRIVASI</span>
+            <strong class="pillar-title">EXIF Terhapus 100%</strong>
+            <span class="pillar-desc">Lokasi GPS, tipe kamera, &amp; waktu foto dibersihkan otomatis.</span>
+          </div>
+        </div>
+
+        <!-- Keperluan Populer (Use Cases) -->
+        <section class="landing-section" aria-labelledby="useCasesTitle">
+          <div class="landing-section-head">
+            <span class="section-eyebrow">KEPERLUAN POPULER</span>
+            <h2 id="useCasesTitle" class="section-title">Siap untuk berbagai verifikasi dokumen</h2>
+          </div>
+          <div class="usecase-grid">
+            <div class="usecase-card">
+              <strong class="usecase-title">Melamar Kerja</strong>
+              <p class="usecase-desc">Tandai salinan KTP, ijazah, dan transkrip nilai khusus untuk HRD atau rekrutmen.</p>
+            </div>
+            <div class="usecase-card">
+              <strong class="usecase-title">Verifikasi Bank &amp; Fintech</strong>
+              <p class="usecase-desc">Cegah penyalahgunaan KTP untuk pengajuan pinjaman ilegal di luar tujuan resmi.</p>
+            </div>
+            <div class="usecase-card">
+              <strong class="usecase-title">Sewa &amp; Akomodasi</strong>
+              <p class="usecase-desc">Sensor NIK dan beri cap tanggal saat menyerahkan identitas untuk kos atau sewa.</p>
+            </div>
+            <div class="usecase-card">
+              <strong class="usecase-title">Administrasi &amp; Akun</strong>
+              <p class="usecase-desc">Lindungi dokumen kependudukan dengan watermark silang sebelum dikirim lewat chat.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- FAQ Ringkas -->
+        <section class="landing-section" aria-labelledby="faqTitle">
+          <div class="landing-section-head">
+            <span class="section-eyebrow">PERTANYAAN UMUM</span>
+            <h2 id="faqTitle" class="section-title">Transparan &amp; dapat diverifikasi sendiri</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary class="faq-question">Apakah dokumen saya benar-benar tidak dikirim ke server?</summary>
+              <p class="faq-answer">Ya. Seluruh pemrosesan berjalan 100% di memori browser dengan kebijakan keamanan <code>connect-src 'none'</code> yang memblokir seluruh permintaan jaringan keluar.</p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-question">Apakah watermark-nya aman dari penghapusan AI?</summary>
+              <p class="faq-answer">Aktifkan <strong>Proteksi ekstra</strong> untuk menambahkan jaring pengaman (<em>guilloche mesh</em>), variasi kepekatan &amp; sudut acak per cap, serta garis tepi teks agar jauh lebih sulit direkonstruksi AI.</p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-question">Apakah metadata lokasi (GPS) dan kamera ikut dihapus?</summary>
+              <p class="faq-answer">Otomatis terhapus. Setiap gambar dirasterisasi ulang ke kanvas murni sebelum diekspor sehingga seluruh segmen metadata EXIF hilang permanen.</p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-question">Format dan ukuran berkas apa saja yang didukung?</summary>
+              <p class="faq-answer">Mendukung JPG, PNG, WEBP, dan PDF (hingga 50 MB per berkas dan maksimal 100 halaman PDF), serta ekspor batch dalam arsip <code>.ZIP</code>.</p>
+            </details>
+          </div>
+        </section>
+
+        <!-- CTA Penutup -->
+        <section class="landing-cta-band" aria-label="Mulai sekarang">
+          <div class="landing-cta-copy">
+            <h2 class="landing-cta-title">Siap menandai dokumenmu dengan aman?</h2>
+            <p class="landing-cta-sub">Tanpa daftar, tanpa batas harian, langsung proses di perangkatmu.</p>
+          </div>
+          <button id="btnBrowseFileBottom" type="button" class="btn-filled btn-hero-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Pilih Berkas Sekarang</span>
+          </button>
+        </section>
       </div>
 
       <!-- Area Pratinjau Saat Dokumen Dimuat -->

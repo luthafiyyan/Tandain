@@ -382,28 +382,27 @@
    =================================================== */
 .empty-dropzone {
   width: 100%;
-  max-width: 440px;
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-card);
-  padding: var(--space-10) var(--space-6);
-  text-align: center;
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-md);
-  transition: border-color var(--duration-normal) var(--ease-apple), box-shadow var(--duration-normal) var(--ease-apple), transform var(--duration-fast) ease;
-  cursor: pointer;
-  margin: auto;
+  max-width: 980px;
+  border: none;
+  border-radius: 18px;
+  padding: 8px 0;
+  text-align: left;
+  background: transparent;
+  box-shadow: none;
+  transition: transform var(--duration-fast) ease;
+  cursor: default;
+  margin: 0 auto;
 }
 
 .empty-dropzone:hover,
 .empty-dropzone.drag-over {
-  border-color: var(--accent);
-  box-shadow: var(--focus-ring), var(--shadow-lg);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .empty-dropzone:focus-visible {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: var(--focus-ring), var(--shadow-md);
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
 }
 
 /* ===================================================
