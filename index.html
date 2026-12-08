@@ -29,7 +29,7 @@
         <button id="btnOfflineChip" class="privacy-label" aria-haspopup="dialog" aria-expanded="false" aria-label="Diproses 100% di perangkat ini" title="Informasi Privasi">
           <span class="status-indicator" aria-hidden="true"></span>
           <span class="privacy-label-full">Diproses di perangkat ini</span>
-          <span class="privacy-label-short" aria-hidden="true">Offline</span>
+          <span class="privacy-label-short" aria-hidden="true">Lokal</span>
         </button>
         <div id="offlinePopover" class="ios-popover" role="dialog" aria-label="Jaminan Privasi">
           <p class="popover-lead">Dokumenmu tidak diunggah ke mana pun.</p>
@@ -152,7 +152,7 @@
             <button id="btnZoomOut" class="btn-icon-subtle" title="Perkecil (-)" aria-label="Perkecil">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
-            <button id="btnZoomReset" class="zoom-reset-btn tabular" title="Reset Zoom ke 100%" aria-label="Reset zoom ke 100%">100%</button>
+            <button id="btnZoomReset" class="zoom-reset-btn tabular" title="Setel ulang zoom ke 100%" aria-label="Setel ulang zoom ke 100%">100%</button>
             <button id="btnZoomIn" class="btn-icon-subtle" title="Perbesar (+)" aria-label="Perbesar">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
@@ -264,10 +264,10 @@
               <div class="list-row">
                 <span class="row-label">Warna</span>
                 <div class="color-palette-row">
-                  <button type="button" class="color-dot active" data-color="#C8372D" style="background:#C8372D;" title="Merah" aria-label="Warna merah" aria-pressed="true"></button>
-                  <button type="button" class="color-dot" data-color="#1D1D1F" style="background:#1D1D1F;" title="Hitam" aria-label="Warna hitam" aria-pressed="false"></button>
-                  <button type="button" class="color-dot" data-color="#0066D6" style="background:#0066D6;" title="Biru" aria-label="Warna biru" aria-pressed="false"></button>
-                  <button type="button" class="color-dot" data-color="#ffffff" style="background:#ffffff; border:1px solid #D1D1D6;" title="Putih" aria-label="Warna putih" aria-pressed="false"></button>
+                  <button type="button" class="color-dot active" data-color="#C8372D" title="Merah" aria-label="Warna merah" aria-pressed="true"></button>
+                  <button type="button" class="color-dot" data-color="#1D1D1F" title="Hitam" aria-label="Warna hitam" aria-pressed="false"></button>
+                  <button type="button" class="color-dot" data-color="#0066D6" title="Biru" aria-label="Warna biru" aria-pressed="false"></button>
+                  <button type="button" class="color-dot color-dot-white" data-color="#ffffff" title="Putih" aria-label="Warna putih" aria-pressed="false"></button>
                   <input type="color" id="customColorPicker" class="custom-color-circle" value="#C8372D" title="Warna lain" aria-label="Pilih warna kustom" />
                 </div>
               </div>
@@ -449,10 +449,10 @@
               <button id="btnDownloadActive" type="button" class="btn-filled-lg" disabled>
                 <span>Unduh Dokumen (<span id="downloadFormatLabel">PNG</span>)</span>
               </button>
-              <button id="btnShareActive" type="button" class="btn-tinted-full" style="display: none; margin-top: 8px;" disabled>
+              <button id="btnShareActive" type="button" class="btn-tinted-full btn-share-action" style="display: none;" disabled>
                 <span>Bagikan Dokumen</span>
               </button>
-              <button id="btnDownloadBatchZipCompact" type="button" class="btn-plain-sm" style="display: none; width: 100%; margin-top: 6px;">
+              <button id="btnDownloadBatchZipCompact" type="button" class="btn-plain-sm btn-batch-compact" style="display: none;">
                 Unduh Semua (.ZIP)
               </button>
             </div>

@@ -925,6 +925,14 @@ button, input, textarea, select {
   transition: transform 0.15s ease;
 }
 
+.color-dot[data-color="#C8372D"] { background: #C8372D; }
+.color-dot[data-color="#1D1D1F"] { background: #1D1D1F; }
+.color-dot[data-color="#0066D6"] { background: #0066D6; }
+.color-dot[data-color="#ffffff"] {
+  background: #ffffff;
+  border: 1px solid #D1D1D6;
+}
+
 .color-dot.active::after {
   content: "";
   position: absolute;
@@ -945,6 +953,15 @@ button, input, textarea, select {
 
 .download-btn-wrap {
   padding: 12px 14px;
+}
+
+.btn-share-action {
+  margin-top: 8px;
+}
+
+.btn-batch-compact {
+  width: 100%;
+  margin-top: 6px;
 }
 
 /* PROGRESS BAR PDF/ZIP */
@@ -1446,18 +1463,21 @@ button, input, textarea, select {
     position: relative;
   }
 
-  /* Bilah Dokumen Horizontal + Tombol Tambah di Mobile */
+  /* Bilah Dokumen Adaptif (Wrapping, bebas horizontal scroll) + Tombol Tambah */
   .app-sidebar {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    height: 44px;
+    gap: 6px 8px;
+    height: auto;
+    max-height: 96px;
     border-right: none;
     border-bottom: 1px solid var(--separator);
     background: var(--bg-surface);
     padding: 6px 12px;
-    overflow-x: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     flex-shrink: 0;
   }
@@ -1468,13 +1488,16 @@ button, input, textarea, select {
 
   .btn-tinted-compact {
     display: inline-flex;
+    min-height: 38px;
+    padding: 0 12px;
   }
 
   .doc-list-scroll {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     gap: 6px;
-    overflow-x: auto;
+    overflow: visible;
     padding: 0;
     flex: 1;
     min-width: 0;
@@ -1482,9 +1505,10 @@ button, input, textarea, select {
 
   .doc-list-item {
     flex-shrink: 0;
-    padding: 4px 8px;
-    font-size: 11px;
-    height: 30px;
+    padding: 6px 10px;
+    font-size: 12px;
+    min-height: 36px;
+    height: auto;
   }
 
   /* Stage pratinjau dokumen di atas sheet */
@@ -1499,7 +1523,7 @@ button, input, textarea, select {
   }
 
   .stage-viewport {
-    padding: 64px 8px 20px 8px;
+    padding: 84px 8px 20px 8px;
     min-height: 100%;
     width: 100%;
     max-width: 100%;
@@ -1540,19 +1564,22 @@ button, input, textarea, select {
   }
 
   .stage-floating-bar .seg-btn {
-    padding: 4px 7px;
-    font-size: 11px;
-    min-height: 30px;
+    padding: 5px 9px;
+    font-size: 12px;
+    min-height: 36px;
   }
 
   .stage-sensor-btn {
-    padding: 4px 8px;
-    font-size: 11px;
+    padding: 5px 10px;
+    font-size: 12px;
+    min-height: 36px;
   }
 
   .btn-icon-subtle {
-    width: 26px;
-    height: 26px;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
   }
 
   .bar-divider {
@@ -1619,9 +1646,25 @@ button, input, textarea, select {
     gap: 14px;
   }
 
-  /* Target sentuh minimal 44px sesuai panduan Apple HIG */
-  .btn-filled, .btn-filled-lg, .mobile-tab-switch .seg-btn {
+  /* Target sentuh nyaman di mobile sesuai panduan Apple HIG */
+  .btn-filled,
+  .btn-filled-lg,
+  .btn-plain,
+  .btn-plain-sm,
+  .disclosure-header,
+  .preset-chip-btn,
+  .mobile-tab-switch .seg-btn {
     min-height: 44px;
+  }
+
+  .color-palette-row {
+    gap: 10px;
+  }
+
+  .color-dot,
+  .custom-color-circle {
+    width: 28px;
+    height: 28px;
   }
 
   .list-row {
