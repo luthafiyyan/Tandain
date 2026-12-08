@@ -89,7 +89,7 @@ button, input, textarea, select {
 
 .app-logo-img {
   display: block;
-  height: 28px;
+  height: 38px;
   width: auto;
   object-fit: contain;
   flex-shrink: 0;
@@ -1105,7 +1105,7 @@ button, input, textarea, select {
 
 .processing-logo-img {
   display: block;
-  height: 36px;
+  height: 48px;
   width: auto;
   max-width: 100%;
   object-fit: contain;
@@ -1364,8 +1364,8 @@ button, input, textarea, select {
   }
 
   .app-logo-img {
-    height: 24px;
-    max-width: 112px;
+    height: 32px;
+    max-width: 144px;
   }
 
   .privacy-label {
