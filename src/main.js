@@ -85,6 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupToolbarModes();
   setupResetModal();
   setupKeyboardShortcuts();
+  setupScrollAnimations();
 
   // Mobile Bottom Sheet Detent Toggle (Tap & Touch Swipe)
   const drawerHandle = document.querySelector('.mobile-drawer-handle');
@@ -564,6 +565,29 @@ function setupToolbarModes() {
 // ==========================================
 // STAGE TOOLBAR (VIEW, UNDO, ZOOM)
 // ==========================================
+function setupScrollAnimations() {
+  const dropzoneCard = document.getElementById('dropzoneCard');
+  const stage = document.querySelector('.app-stage');
+  if (!dropzoneCard || typeof IntersectionObserver !== 'function') return;
+
+  const targets = dropzoneCard.querySelectorAll('[data-scroll]');
+  if (targets.length === 0) return;
+
+  dropzoneCard.classList.add('scroll-anim-ready');
+
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      entry.target.classList.toggle('is-inview', entry.isIntersecting);
+    }
+  }, {
+    root: stage || null,
+    rootMargin: '0px 0px -30px 0px',
+    threshold: 0.12
+  });
+
+  targets.forEach((el) => observer.observe(el));
+}
+
 function setupStageToolbar() {
   const btnAfter = document.getElementById('btnViewAfter');
   const btnBefore = document.getElementById('btnViewBefore');

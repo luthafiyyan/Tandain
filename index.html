@@ -166,7 +166,7 @@
         </div>
 
         <!-- Alur Kerja 3 Langkah -->
-        <div class="hero-steps-bar" aria-label="Alur penggunaan">
+        <div class="hero-steps-bar" data-scroll="up" aria-label="Alur penggunaan">
           <div class="hero-step-item">
             <span class="hero-step-num">1</span>
             <span>Pilih atau tarik berkas</span>
@@ -185,17 +185,17 @@
 
         <!-- 3 Pilar Keamanan Dokumen -->
         <div class="hero-pillars" aria-hidden="true">
-          <div class="hero-pillar-card">
+          <div class="hero-pillar-card" data-scroll="left">
             <span class="pillar-kicker">01 &middot; WATERMARK</span>
             <strong class="pillar-title">Proteksi Anti-AI</strong>
             <span class="pillar-desc">Pola penuh atau silang dengan jaring pengaman &amp; variasi acak per cap.</span>
           </div>
-          <div class="hero-pillar-card">
+          <div class="hero-pillar-card" data-scroll="up">
             <span class="pillar-kicker">02 &middot; SENSOR</span>
             <strong class="pillar-title">Sensor NIK Permanen</strong>
             <span class="pillar-desc">Tutup data sensitif dengan kotak hitam yang menyatu ke piksel ekspor.</span>
           </div>
-          <div class="hero-pillar-card">
+          <div class="hero-pillar-card" data-scroll="right">
             <span class="pillar-kicker">03 &middot; PRIVASI</span>
             <strong class="pillar-title">EXIF Terhapus 100%</strong>
             <span class="pillar-desc">Lokasi GPS, tipe kamera, &amp; waktu foto dibersihkan otomatis.</span>
@@ -204,24 +204,24 @@
 
         <!-- Keperluan Populer (Use Cases) -->
         <section class="landing-section" aria-labelledby="useCasesTitle">
-          <div class="landing-section-head">
+          <div class="landing-section-head" data-scroll="up">
             <span class="section-eyebrow">KEPERLUAN POPULER</span>
             <h2 id="useCasesTitle" class="section-title">Siap untuk berbagai verifikasi dokumen</h2>
           </div>
           <div class="usecase-grid">
-            <div class="usecase-card">
+            <div class="usecase-card" data-scroll="left">
               <strong class="usecase-title">Melamar Kerja</strong>
               <p class="usecase-desc">Tandai salinan KTP, ijazah, dan transkrip nilai khusus untuk HRD atau rekrutmen.</p>
             </div>
-            <div class="usecase-card">
+            <div class="usecase-card" data-scroll="up">
               <strong class="usecase-title">Verifikasi Bank &amp; Fintech</strong>
               <p class="usecase-desc">Cegah penyalahgunaan KTP untuk pengajuan pinjaman ilegal di luar tujuan resmi.</p>
             </div>
-            <div class="usecase-card">
+            <div class="usecase-card" data-scroll="up">
               <strong class="usecase-title">Sewa &amp; Akomodasi</strong>
               <p class="usecase-desc">Sensor NIK dan beri cap tanggal saat menyerahkan identitas untuk kos atau sewa.</p>
             </div>
-            <div class="usecase-card">
+            <div class="usecase-card" data-scroll="right">
               <strong class="usecase-title">Administrasi &amp; Akun</strong>
               <p class="usecase-desc">Lindungi dokumen kependudukan dengan watermark silang sebelum dikirim lewat chat.</p>
             </div>
@@ -230,24 +230,24 @@
 
         <!-- FAQ Ringkas -->
         <section class="landing-section" aria-labelledby="faqTitle">
-          <div class="landing-section-head">
+          <div class="landing-section-head" data-scroll="up">
             <span class="section-eyebrow">PERTANYAAN UMUM</span>
             <h2 id="faqTitle" class="section-title">Transparan &amp; dapat diverifikasi sendiri</h2>
           </div>
           <div class="faq-list">
-            <details class="faq-item">
+            <details class="faq-item" data-scroll="left">
               <summary class="faq-question">Apakah dokumen saya benar-benar tidak dikirim ke server?</summary>
               <p class="faq-answer">Ya. Seluruh pemrosesan berjalan 100% di memori browser dengan kebijakan keamanan <code>connect-src 'none'</code> yang memblokir seluruh permintaan jaringan keluar.</p>
             </details>
-            <details class="faq-item">
+            <details class="faq-item" data-scroll="right">
               <summary class="faq-question">Apakah watermark-nya aman dari penghapusan AI?</summary>
               <p class="faq-answer">Aktifkan <strong>Proteksi ekstra</strong> untuk menambahkan jaring pengaman (<em>guilloche mesh</em>), variasi kepekatan &amp; sudut acak per cap, serta garis tepi teks agar jauh lebih sulit direkonstruksi AI.</p>
             </details>
-            <details class="faq-item">
+            <details class="faq-item" data-scroll="left">
               <summary class="faq-question">Apakah metadata lokasi (GPS) dan kamera ikut dihapus?</summary>
               <p class="faq-answer">Otomatis terhapus. Setiap gambar dirasterisasi ulang ke kanvas murni sebelum diekspor sehingga seluruh segmen metadata EXIF hilang permanen.</p>
             </details>
-            <details class="faq-item">
+            <details class="faq-item" data-scroll="right">
               <summary class="faq-question">Format dan ukuran berkas apa saja yang didukung?</summary>
               <p class="faq-answer">Mendukung JPG, PNG, WEBP, dan PDF (hingga 50 MB per berkas dan maksimal 100 halaman PDF), serta ekspor batch dalam arsip <code>.ZIP</code>.</p>
             </details>
@@ -255,7 +255,7 @@
         </section>
 
         <!-- CTA Penutup -->
-        <section class="landing-cta-band" aria-label="Mulai sekarang">
+        <section class="landing-cta-band" data-scroll="up" aria-label="Mulai sekarang">
           <div class="landing-cta-copy">
             <h2 class="landing-cta-title">Siap menandai dokumenmu dengan aman?</h2>
             <p class="landing-cta-sub">Tanpa daftar, tanpa batas harian, langsung proses di perangkatmu.</p>

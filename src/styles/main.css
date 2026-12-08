@@ -415,12 +415,24 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
   background-image: radial-gradient(color-mix(in srgb, var(--text-tertiary) 22%, transparent) 1px, transparent 1px);
   background-size: 20px 20px;
   position: relative;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   scrollbar-width: thin;
   scrollbar-color: var(--separator) transparent;
   display: flex;
   flex-direction: column;
   padding: 20px;
+}
+
+/* Latar landing page: ambient glow khas Tandain + grid arsitektural halus */
+body:has(#appWorkspace.is-empty) .app-stage {
+  background-color: var(--bg-window);
+  background-image:
+    radial-gradient(60% 45% at 14% 8%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 70%),
+    radial-gradient(50% 40% at 88% 18%, color-mix(in srgb, var(--status-safe) 8%, transparent), transparent 65%),
+    linear-gradient(to right, color-mix(in srgb, var(--separator) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--separator) 55%, transparent) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
 }
 
 .dropzone-grid {
@@ -791,6 +803,55 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
 .landing-cta-sub {
   font-size: 13px;
   color: var(--text-secondary);
+}
+
+/* Animasi Scroll Berulang (Directional Scroll Reveal) */
+.scroll-anim-ready [data-scroll] {
+  opacity: 0;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-anim-ready [data-scroll="up"] {
+  transform: translate3d(0, 36px, 0) scale(0.96);
+}
+
+.scroll-anim-ready [data-scroll="left"] {
+  transform: translate3d(-48px, 0, 0) scale(0.96);
+}
+
+.scroll-anim-ready [data-scroll="right"] {
+  transform: translate3d(48px, 0, 0) scale(0.96);
+}
+
+.scroll-anim-ready [data-scroll].is-inview {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.scroll-anim-ready .hero-pillar-card.is-inview:nth-child(2),
+.scroll-anim-ready .usecase-card.is-inview:nth-child(2),
+.scroll-anim-ready .faq-item.is-inview:nth-child(2) {
+  transition-delay: 70ms;
+}
+
+.scroll-anim-ready .hero-pillar-card.is-inview:nth-child(3),
+.scroll-anim-ready .usecase-card.is-inview:nth-child(3),
+.scroll-anim-ready .faq-item.is-inview:nth-child(3) {
+  transition-delay: 140ms;
+}
+
+.scroll-anim-ready .usecase-card.is-inview:nth-child(4),
+.scroll-anim-ready .faq-item.is-inview:nth-child(4) {
+  transition-delay: 210ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-anim-ready [data-scroll] {
+    opacity: 1;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 .hero-doc-wm-layer {

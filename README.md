@@ -78,7 +78,7 @@ Dirancang mengikuti prinsip **Apple Human Interface Guidelines**, standar aksesi
 
 | Aspek | Implementasi |
 | :--- | :--- |
-| **Landing Page Studio** | Header bersih sebelum unggah berkas, hero 2-kolom dengan pratinjau kartu dokumen berstempel, alur 3 langkah, 3 pilar keamanan, seksi *Keperluan Populer*, FAQ interaktif, CTA penutup, serta tombol mengambang **Dukung Pengembang** (klik tombol *Pilih Berkas* atau *drag-and-drop*). |
+| **Landing Page Studio** | Header bersih sebelum unggah berkas, hero 2-kolom dengan pratinjau kartu dokumen berstempel, alur 3 langkah, 3 pilar keamanan, seksi *Keperluan Populer*, FAQ interaktif, CTA penutup, animasi *scroll-reveal* berulang (*directional* via `IntersectionObserver`), serta tombol mengambang **Dukung Pengembang** (klik tombol *Pilih Berkas* atau *drag-and-drop*). |
 | **Desktop (`>= 1025px`)** | Tata letak 3-pane studio: Sidebar daftar dokumen di kiri, Stage berpola *dot-matrix* dengan slider *Belah (Before/After)* & setel ulang zoom `100%`, serta Inspector *Inset Grouped* dengan *swatch* warna pada preset. |
 | **Tablet (`768px`–`1024px`)** | Tata letak adaptif 2-pane/3-pane dengan bilah dokumen horizontal dan tombol *Tambah* yang tetap terjangkau. |
 | **Mobile (`<= 767px`)** | Bilah dokumen *wrapping* bebas gulir samping, toolbar kanvas dalam alur agar tidak menutupi dokumen, *Bottom Sheet Drawer* (`42vh`/`80vh`) dengan tab *Watermark / Sensor / Unduh*, footer responsif ramah `safe-area-inset-bottom`, target sentuh nyaman, dan input `16px`. |
