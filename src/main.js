@@ -260,6 +260,54 @@ function isFileSupported(file) {
   return hasValidExt || hasValidMime;
 }
 
+function showProcessingOverlay(title, subtext = 'Memproses di perangkatmu...', percent = null) {
+  const overlay = document.getElementById('processingOverlay');
+  if (!overlay) return;
+  const titleEl = document.getElementById('processingTitle');
+  const subEl = document.getElementById('processingSubtext');
+  const progressWrap = document.getElementById('processingProgressWrap');
+  const progressBar = document.getElementById('processingProgressBar');
+  const progressPct = document.getElementById('processingProgressPercent');
+
+  if (titleEl && title) titleEl.textContent = title;
+  if (subEl && subtext !== undefined) subEl.textContent = subtext;
+
+  if (progressWrap && progressBar && progressPct) {
+    if (typeof percent === 'number') {
+      const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+      progressWrap.style.display = 'flex';
+      progressBar.style.width = `${clamped}%`;
+      progressPct.textContent = `${clamped}%`;
+    } else {
+      progressWrap.style.display = 'none';
+      progressBar.style.width = '0%';
+      progressPct.textContent = '0%';
+    }
+  }
+
+  overlay.style.display = 'flex';
+}
+
+function updateProcessingOverlay(subtext, percent = null) {
+  const subEl = document.getElementById('processingSubtext');
+  const progressWrap = document.getElementById('processingProgressWrap');
+  const progressBar = document.getElementById('processingProgressBar');
+  const progressPct = document.getElementById('processingProgressPercent');
+
+  if (subEl && subtext) subEl.textContent = subtext;
+  if (progressWrap && progressBar && progressPct && typeof percent === 'number') {
+    const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+    progressWrap.style.display = 'flex';
+    progressBar.style.width = `${clamped}%`;
+    progressPct.textContent = `${clamped}%`;
+  }
+}
+
+function hideProcessingOverlay() {
+  const overlay = document.getElementById('processingOverlay');
+  if (overlay) overlay.style.display = 'none';
+}
+
 async function handleFiles(files) {
   const validFiles = [];
   for (const file of files) {
@@ -275,24 +323,55 @@ async function handleFiles(files) {
   }
 
   if (validFiles.length === 0) return;
-  showToast(`Membaca ${validFiles.length} dokumen...`);
+
+  const isHeavyLoad = validFiles.some(
+    (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf') || f.size > 3 * 1024 * 1024
+  ) || validFiles.length > 1;
+
+  let loadOverlayTimer = null;
+  let overlayShown = false;
+  if (isHeavyLoad) {
+    showProcessingOverlay('Membaca Dokumen', `Memuat ${validFiles.length} berkas...`);
+    overlayShown = true;
+  } else {
+    loadOverlayTimer = setTimeout(() => {
+      showProcessingOverlay('Membaca Dokumen', `Memuat ${validFiles[0].name}...`);
+      overlayShown = true;
+    }, 180);
+  }
 
   const newDocs = [];
-  for (const file of validFiles) {
-    try {
-      const doc = await loadDocument(file, (statusText) => {
-        if (statusText.includes('halaman')) showToast(statusText, 1200);
-      });
-      newDocs.push(doc);
-    } catch (err) {
-      console.error('Gagal membaca:', file.name, err);
-      const msg = String(err?.message || '').toLowerCase();
-      if (msg.includes('password')) {
-        showToast(`PDF "${file.name}" dilindungi kata sandi.`);
-      } else {
-        showToast(`Gagal membaca ${file.name}. Pastikan berkas tidak rusak.`);
+  try {
+    for (let idx = 0; idx < validFiles.length; idx++) {
+      const file = validFiles[idx];
+      if (overlayShown) {
+        updateProcessingOverlay(
+          validFiles.length > 1 ? `Memuat ${idx + 1}/${validFiles.length}: ${file.name}` : `Memuat ${file.name}...`
+        );
+      }
+      try {
+        const doc = await loadDocument(file, (statusText) => {
+          if (overlayShown) {
+            updateProcessingOverlay(statusText);
+          } else if (statusText.includes('halaman')) {
+            showProcessingOverlay('Membaca PDF', statusText);
+            overlayShown = true;
+          }
+        });
+        newDocs.push(doc);
+      } catch (err) {
+        console.error('Gagal membaca:', file.name, err);
+        const msg = String(err?.message || '').toLowerCase();
+        if (msg.includes('password')) {
+          showToast(`PDF "${file.name}" dilindungi kata sandi.`);
+        } else {
+          showToast(`Gagal membaca ${file.name}. Pastikan berkas tidak rusak.`);
+        }
       }
     }
+  } finally {
+    if (loadOverlayTimer) clearTimeout(loadOverlayTimer);
+    if (overlayShown) hideProcessingOverlay();
   }
 
   if (newDocs.length === 0) return;
@@ -1183,7 +1262,16 @@ function setupDownloadControls() {
 
     if (btnDownload) btnDownload.disabled = true;
     if (btnDownloadTop) btnDownloadTop.disabled = true;
-    showToast(`Memproses ${doc.name}...`);
+
+    const isHeavyExport = Boolean(doc.isPdf || exportFormat === 'pdf');
+    let overlayTimer = null;
+    if (isHeavyExport) {
+      showProcessingOverlay('Menyiapkan Dokumen', `Merender ${doc.name}...`);
+    } else {
+      overlayTimer = setTimeout(() => {
+        showProcessingOverlay('Menyiapkan Dokumen', `Merender ${doc.name}...`);
+      }, 180);
+    }
 
     try {
       const { blob, filename } = await exportDocument(doc, redactionManager, watermarkSettings, exportFormat, undefined, { jpgQuality });
@@ -1193,6 +1281,8 @@ function setupDownloadControls() {
       console.error(err);
       showToast('Gagal memproses dokumen.');
     } finally {
+      if (overlayTimer) clearTimeout(overlayTimer);
+      hideProcessingOverlay();
       if (btnDownload) btnDownload.disabled = false;
       if (btnDownloadTop) btnDownloadTop.disabled = false;
     }
@@ -1202,10 +1292,20 @@ function setupDownloadControls() {
     const doc = loadedDocuments[activeDocIndex];
     if (!doc) return;
     if (btnShare) btnShare.disabled = true;
-    showToast(`Menyiapkan ${doc.name}...`);
+
+    const isHeavyExport = Boolean(doc.isPdf || exportFormat === 'pdf');
+    let overlayTimer = null;
+    if (isHeavyExport) {
+      showProcessingOverlay('Menyiapkan Dokumen', `Memproses ${doc.name}...`);
+    } else {
+      overlayTimer = setTimeout(() => {
+        showProcessingOverlay('Menyiapkan Dokumen', `Memproses ${doc.name}...`);
+      }, 180);
+    }
 
     try {
       const { blob, filename } = await exportDocument(doc, redactionManager, watermarkSettings, exportFormat, undefined, { jpgQuality });
+      hideProcessingOverlay();
       const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: filename });
@@ -1219,6 +1319,8 @@ function setupDownloadControls() {
         showToast('Gagal membagikan dokumen.');
       }
     } finally {
+      if (overlayTimer) clearTimeout(overlayTimer);
+      hideProcessingOverlay();
       if (btnShare) btnShare.disabled = false;
     }
   }
@@ -1238,6 +1340,7 @@ function setupDownloadControls() {
     const progressPercent = document.getElementById('exportProgressPercent');
 
     if (progressBox) progressBox.style.display = 'block';
+    showProcessingOverlay('Membuat Arsip ZIP', `Memproses ${loadedDocuments.length} dokumen...`, 0);
 
     try {
       const zipBlob = await exportBatchAsZip(
@@ -1249,6 +1352,7 @@ function setupDownloadControls() {
           if (progressText) progressText.textContent = text;
           if (progressPercent) progressPercent.textContent = `${percent}%`;
           if (progressBar) progressBar.style.width = `${percent}%`;
+          updateProcessingOverlay(text, percent);
         },
         { jpgQuality }
       );
@@ -1259,6 +1363,7 @@ function setupDownloadControls() {
       console.error(err);
       showToast('Gagal membuat arsip ZIP.');
     } finally {
+      hideProcessingOverlay();
       if (btnBatchZip) btnBatchZip.disabled = false;
       if (btnBatchZipCompact) btnBatchZipCompact.disabled = false;
       setTimeout(() => {
