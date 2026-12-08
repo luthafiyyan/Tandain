@@ -42,6 +42,7 @@ Aplikasi ini menggantikan layanan watermark daring yang mengharuskan pengguna me
   - Pilihan 3 pola: **Penuh** (*tiled*), **Silang** (*cross*), dan **Tengah** (*single*).
   - Kontrol terpisah untuk **Ukuran teks** (`1.5%`–`8.0%`) dan **Kepekatan** (`10%`–`80%`).
   - Penyesuaian lanjutan: sudut (`-90°` s/d `90°`), jarak horizontal/vertikal, acak posisi, baris selang-seling, garis tepi teks, serta palet warna & color picker.
+  - **Proteksi Ekstra (Anti-AI)**: Opsi cepat untuk mempersulit penghapusan watermark oleh AI dengan mengombinasikan **Jaring Pengaman** (*guilloche wave mesh* halus di belakang teks), **Variasi Acak Per Cap** (kepekatan & sudut tiap ubin berbeda secara deterministik), dan **Garis Tepi Teks**.
 - **Sensor Manual (Redaction)**: Gambar kotak hitam pekat di atas data sensitif (NIK, nomor rekening, tanda tangan). Mendukung geser, ubah ukuran, hapus satuan, **Hapus semua**, serta *Undo* (`Ctrl+Z` / `Cmd+Z`) dan *Redo* (`Ctrl+Y`).
 - **Penghapusan Metadata EXIF Otomatis & Flattening**: Setiap gambar dirender ulang ke canvas murni sebelum ekspor sehingga metadata EXIF (lokasi GPS, tipe kamera, tanggal foto) terhapus permanen dan watermark menyatu dengan piksel.
 - **Kontrol Format & Kualitas JPG**:
@@ -122,7 +123,7 @@ node test/test-exif.js
 ```
 
 ### Matriks Pengujian Terverifikasi:
-- [x] **Watermark Parity & Anti-Overlap**: Skala font/jarak berbasis persentase, pola `single`/`cross`/`tiled`, dan auto-wrap teks panjang 120+ karakter tanpa tabrakan.
+- [x] **Watermark Parity & Anti-Overlap**: Skala font/jarak berbasis persentase, pola `single`/`cross`/`tiled`, auto-wrap teks panjang 120+ karakter tanpa tabrakan, serta proteksi anti-AI (*jaring pengaman* & variasi acak per cap).
 - [x] **Redaction Manager**: Koordinat normalisasi `[0..1]`, tambah, pilih, geser, ubah ukuran, hapus, dan Undo/Redo.
 - [x] **PDF Flattening & Batch ZIP**: Validasi output biner `pdf-lib` dan `JSZip`.
 - [x] **Storage Hygiene & Audit CSP**: Nol berkas di `localStorage`, nol aset eksternal di `dist/`, `connect-src 'none'` terpasang.
@@ -161,7 +162,7 @@ tandain/
 │   ├── sw.js                   # Sumber Service Worker PWA (InjectManifest)
 │   └── main.js                 # Pengendali alur aplikasi
 ├── test/
-│   ├── run-tests.js            # 9 pengujian unit & audit keamanan CSP
+│   ├── run-tests.js            # 10 pengujian unit & audit keamanan CSP
 │   ├── test-aspect-ratio.js    # Uji konsistensi orientasi landscape/portrait
 │   └── test-exif.js            # Uji sanitasi metadata EXIF
 ├── AUDIT.md                    # Laporan audit teknis & desain produk
