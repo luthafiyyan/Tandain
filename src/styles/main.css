@@ -1085,65 +1085,26 @@ button, input, textarea, select {
 }
 
 .processing-logo-stage {
-  position: relative;
-  width: 112px;
-  height: 64px;
+  width: 100%;
+  min-height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: var(--space-3);
 }
 
-.processing-ring {
-  position: absolute;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--accent) 32%, transparent);
-  background: color-mix(in srgb, var(--accent) 6%, transparent);
-  animation: processingRingPulse 1.8s var(--ease-apple) infinite;
-  pointer-events: none;
-}
-
 .processing-logo-wrap {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  animation: processingLogoStamp 1.8s var(--ease-apple) infinite;
-}
-
-.processing-logo-wrap::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    110deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.42) 50%,
-    transparent 80%
-  );
-  transform: translateX(-120%);
-  animation: processingSheen 1.8s ease-in-out infinite;
-  pointer-events: none;
-}
-
-[data-theme="dark"] .processing-logo-wrap::after {
-  background: linear-gradient(
-    110deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.16) 50%,
-    transparent 80%
-  );
+  animation: processingLogoPulse 1.8s var(--ease-apple) infinite;
 }
 
 .processing-logo-img {
   display: block;
   height: 36px;
   width: auto;
+  max-width: 100%;
   object-fit: contain;
 }
 
@@ -1161,6 +1122,25 @@ button, input, textarea, select {
   line-height: 1.4;
   max-width: 240px;
   word-break: break-word;
+}
+
+.processing-indeterminate {
+  width: 100%;
+  height: 4px;
+  margin-top: var(--space-3);
+  background: var(--bg-tertiary);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.processing-indeterminate-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  background: var(--accent);
+  border-radius: 999px;
+  animation: processingSlide 1.3s ease-in-out infinite;
 }
 
 .processing-progress-wrap {
@@ -1195,42 +1175,24 @@ button, input, textarea, select {
   text-align: right;
 }
 
-@keyframes processingRingPulse {
-  0% {
-    transform: scale(0.76);
-    opacity: 0.75;
-  }
-  70% {
-    transform: scale(1.22);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1.22);
-    opacity: 0;
-  }
-}
-
-@keyframes processingLogoStamp {
+@keyframes processingLogoPulse {
   0%, 100% {
     transform: scale(1) translateY(0);
-    opacity: 0.94;
+    opacity: 0.92;
   }
-  35% {
-    transform: scale(1.06) translateY(-2px);
+  50% {
+    transform: scale(1.05) translateY(-2px);
     opacity: 1;
-  }
-  55% {
-    transform: scale(0.97) translateY(0);
-    opacity: 1;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.12));
   }
 }
 
-@keyframes processingSheen {
+@keyframes processingSlide {
   0% {
-    transform: translateX(-120%);
+    transform: translateX(-110%);
   }
-  65%, 100% {
-    transform: translateX(130%);
+  100% {
+    transform: translateX(260%);
   }
 }
 

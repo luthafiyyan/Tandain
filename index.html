@@ -508,7 +508,6 @@
   <div id="processingOverlay" class="ios-modal-backdrop processing-overlay" style="display: none;" role="status" aria-live="polite" aria-busy="true">
     <div class="processing-card">
       <div class="processing-logo-stage" aria-hidden="true">
-        <span class="processing-ring"></span>
         <div class="processing-logo-wrap">
           <img src="./icons/Tandain_logo.png" alt="" class="processing-logo-img app-logo-light" height="36" />
           <img src="./icons/Tandain_logo_dark.png" alt="" class="processing-logo-img app-logo-dark" height="36" />
@@ -516,6 +515,9 @@
       </div>
       <h3 id="processingTitle" class="processing-title">Memproses Dokumen</h3>
       <p id="processingSubtext" class="processing-subtext">Menyiapkan berkas di perangkatmu...</p>
+      <div id="processingIndeterminate" class="processing-indeterminate" aria-hidden="true">
+        <div class="processing-indeterminate-bar"></div>
+      </div>
       <div id="processingProgressWrap" class="processing-progress-wrap" style="display: none;">
         <div class="processing-progress-track">
           <div id="processingProgressBar" class="processing-progress-fill"></div>

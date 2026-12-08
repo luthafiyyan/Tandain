@@ -265,6 +265,7 @@ function showProcessingOverlay(title, subtext = 'Memproses di perangkatmu...', p
   if (!overlay) return;
   const titleEl = document.getElementById('processingTitle');
   const subEl = document.getElementById('processingSubtext');
+  const indeterminateWrap = document.getElementById('processingIndeterminate');
   const progressWrap = document.getElementById('processingProgressWrap');
   const progressBar = document.getElementById('processingProgressBar');
   const progressPct = document.getElementById('processingProgressPercent');
@@ -275,10 +276,12 @@ function showProcessingOverlay(title, subtext = 'Memproses di perangkatmu...', p
   if (progressWrap && progressBar && progressPct) {
     if (typeof percent === 'number') {
       const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+      if (indeterminateWrap) indeterminateWrap.style.display = 'none';
       progressWrap.style.display = 'flex';
       progressBar.style.width = `${clamped}%`;
       progressPct.textContent = `${clamped}%`;
     } else {
+      if (indeterminateWrap) indeterminateWrap.style.display = 'block';
       progressWrap.style.display = 'none';
       progressBar.style.width = '0%';
       progressPct.textContent = '0%';
@@ -290,6 +293,7 @@ function showProcessingOverlay(title, subtext = 'Memproses di perangkatmu...', p
 
 function updateProcessingOverlay(subtext, percent = null) {
   const subEl = document.getElementById('processingSubtext');
+  const indeterminateWrap = document.getElementById('processingIndeterminate');
   const progressWrap = document.getElementById('processingProgressWrap');
   const progressBar = document.getElementById('processingProgressBar');
   const progressPct = document.getElementById('processingProgressPercent');
@@ -297,6 +301,7 @@ function updateProcessingOverlay(subtext, percent = null) {
   if (subEl && subtext) subEl.textContent = subtext;
   if (progressWrap && progressBar && progressPct && typeof percent === 'number') {
     const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+    if (indeterminateWrap) indeterminateWrap.style.display = 'none';
     progressWrap.style.display = 'flex';
     progressBar.style.width = `${clamped}%`;
     progressPct.textContent = `${clamped}%`;
