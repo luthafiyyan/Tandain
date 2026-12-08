@@ -48,7 +48,8 @@ Aplikasi ini menggantikan layanan watermark daring yang mengharuskan pengguna me
 - **Kontrol Format & Kualitas JPG**:
   - Ekspor **PNG** (tajam tanpa kompresi), **JPG** dengan pilihan kualitas (**Tinggi 92%**, **Sedang 75%**, **Ringkas 55%** untuk batas unggah formulir online), serta **PDF** multi-halaman (*flattened* via `pdf-lib`).
   - **Batch ZIP** (`JSZip`) untuk mengunduh banyak dokumen sekaligus, dan tombol **Bagikan** kondisional melalui *Web Share API* di perangkat yang mendukung.
-- **Ringan & Cepat (*Lazy-Loading*)**: Library berat (`pdfjs-dist`, `pdf-lib`, `jszip`) dimuat secara dinamis hanya saat dibutuhkan, menjaga bundle JavaScript awal tetap ringan (~52 KB).
+- **Ringan & Cepat (*Lazy-Loading*)**: Library berat (`pdfjs-dist`, `pdf-lib`, `jszip`) dimuat secara dinamis hanya saat dibutuhkan, menjaga bundle JavaScript awal tetap ringan (~56 KB).
+- **Animasi Logo Saat Proses Berat**: Overlay pemrosesan dengan logo asli Tandain, bilah progres, serta penghormatan `prefers-reduced-motion` yang muncul otomatis saat memuat/merender PDF, banyak dokumen, atau mengemas arsip Batch ZIP.
 
 ---
 
@@ -78,8 +79,8 @@ Dirancang mengikuti prinsip **Apple Human Interface Guidelines**, standar aksesi
 | :--- | :--- |
 | **Desktop (`>= 1025px`)** | Tata letak 3-pane macOS: Sidebar daftar dokumen di kiri, Stage pratinjau besar di tengah dengan slider *Belah (Before/After)* & reset zoom `100%`, serta Inspector *Inset Grouped* di kanan. |
 | **Tablet (`768px`–`1024px`)** | Tata letak adaptif 2-pane/3-pane dengan bilah dokumen horizontal dan tombol *Tambah* yang tetap terjangkau. |
-| **Mobile (`<= 767px`)** | Pratinjau di atas + *Bottom Sheet Drawer* dengan detent (setengah/penuh), tab *Watermark / Sensor / Unduh*, target sentuh minimal `44px`, dan input `16px` untuk mencegah auto-zoom iOS Safari. |
-| **Mode Terang & Gelap** | Mengikuti `prefers-color-scheme` sistem secara otomatis atau toggle manual dengan adaptasi logo (`Tandain_logo.png` / `Tandain_logo_dark.png`). |
+| **Mobile (`<= 767px`)** | Pratinjau di atas + *Bottom Sheet Drawer* dengan detent (setengah/penuh), tab *Watermark / Sensor / Unduh*, footer responsif ramah `safe-area-inset-bottom`, target sentuh minimal `44px`, dan input `16px` untuk mencegah auto-zoom iOS Safari. |
+| **Mode Terang & Gelap** | Mengikuti `prefers-color-scheme` sistem secara otomatis atau toggle manual dengan adaptasi logo (`Tandain_logo.png` / `Tandain_logo_dark.png`) serta ikon PWA/favicon tajam di seluruh ukuran layar. |
 
 ---
 
