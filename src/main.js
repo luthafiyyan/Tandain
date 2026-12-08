@@ -1255,7 +1255,7 @@ function resetAll() {
   const docNameLabel = document.getElementById('activeDocName');
 
   workspace?.classList.add('is-empty');
-  if (dropzoneCard) dropzoneCard.style.display = 'flex';
+  if (dropzoneCard) dropzoneCard.style.display = '';
   if (previewArea) previewArea.style.display = 'none';
   if (btnDownload) btnDownload.disabled = true;
   if (btnDownloadTop) btnDownloadTop.disabled = true;
