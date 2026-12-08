@@ -79,7 +79,13 @@ export async function renderFullPageCanvas(pageObj, redactionBoxes, watermarkSet
  * Bersihkan ekstensi dari nama file asli
  */
 function getBaseName(filename) {
-  return filename.replace(/\.[^/.]+$/, '');
+  const withoutExt = String(filename || 'dokumen').replace(/\.[^/.]+$/, '');
+  const sanitized = withoutExt
+    .replace(/[\\/]+/g, '_')
+    .replace(/\.\./g, '_')
+    .replace(/[:*?"<>|\x00-\x1f]/g, '_')
+    .replace(/^_+|_+$/g, '');
+  return sanitized || 'dokumen';
 }
 
 /**
@@ -169,6 +175,7 @@ export async function exportBatchAsZip(docs, redactionManager, watermarkSettings
   const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const total = docs.length;
+  const usedNames = new Map();
 
   for (let i = 0; i < total; i++) {
     const doc = docs[i];
@@ -178,7 +185,16 @@ export async function exportBatchAsZip(docs, redactionManager, watermarkSettings
     }
 
     const { blob, filename } = await exportDocument(doc, redactionManager, watermarkSettings, format, undefined, options);
-    zip.file(filename, blob);
+    const count = usedNames.get(filename) || 0;
+    let uniqueName = filename;
+    if (count > 0) {
+      const dotIdx = filename.lastIndexOf('.');
+      uniqueName = dotIdx > 0
+        ? `${filename.slice(0, dotIdx)} (${count + 1})${filename.slice(dotIdx)}`
+        : `${filename} (${count + 1})`;
+    }
+    usedNames.set(filename, count + 1);
+    zip.file(uniqueName, blob);
   }
 
   if (onProgress) onProgress('Mengompres arsip ZIP...', 95);

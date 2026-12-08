@@ -37,6 +37,9 @@ self.addEventListener('fetch', (event) => {
   // Jangan tangani skema non-http (misal blob:, data:)
   if (!url.protocol.startsWith('http')) return;
 
+  // Batasi hanya origin aplikasi sendiri
+  if (url.origin !== self.location.origin) return;
+
   // ATURAN KEAMANAN: Jangan pernah cache request upload atau file user
   if (event.request.method !== 'GET') return;
 

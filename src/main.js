@@ -369,6 +369,8 @@ async function handleFiles(files) {
         const msg = String(err?.message || '').toLowerCase();
         if (msg.includes('password')) {
           showToast(`PDF "${file.name}" dilindungi kata sandi.`);
+        } else if (msg.includes('maksimal') && msg.includes('halaman')) {
+          showToast(err.message);
         } else {
           showToast(`Gagal membaca ${file.name}. Pastikan berkas tidak rusak.`);
         }

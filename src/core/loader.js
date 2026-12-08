@@ -68,6 +68,8 @@ export async function loadImageBitmap(file) {
  * @param {(progress: { current: number, total: number }) => void} [onProgress]
  * @returns {Promise<Array<{ pageNumber: number, width: number, height: number, bitmap: ImageBitmap }>>}
  */
+const MAX_PDF_PAGES = 100;
+
 export async function loadPdfPages(file, onProgress) {
   const pdfjsLib = await getPdfJs();
   const arrayBuffer = await file.arrayBuffer();
@@ -75,11 +77,15 @@ export async function loadPdfPages(file, onProgress) {
     data: arrayBuffer,
     cMapUrl: undefined,
     cMapPacked: false,
-    useSystemFonts: true
+    useSystemFonts: true,
+    isEvalSupported: false
   });
 
   const pdf = await loadingTask.promise;
   const numPages = pdf.numPages;
+  if (numPages > MAX_PDF_PAGES) {
+    throw new Error(`PDF memiliki ${numPages} halaman (maksimal ${MAX_PDF_PAGES} halaman).`);
+  }
   const pages = [];
 
   // Render scale: 2.0 untuk ketajaman tinggi dokumen
