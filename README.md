@@ -66,8 +66,9 @@ default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src
 - Tidak ada berkas, isi dokumen, maupun nama file yang pernah disimpan ke `localStorage`, `sessionStorage`, `IndexedDB`, atau `CacheStorage`.
 - `localStorage` hanya menyimpan preferensi preset teks dan pilihan tema.
 
-### 3. Pembersihan Memori Total
-Saat tombol **Atur ulang** ditekan atau dokumen dihapus, `fullMemoryCleanup()` menutup seluruh `ImageBitmap`, mencabut semua `ObjectURL`, mengosongkan dimensi canvas (`0×0`), dan membersihkan referensi memori.
+### 3. Pembersihan Memori Total & Hardening Input
+- Saat tombol **Atur ulang** ditekan atau dokumen dihapus, `fullMemoryCleanup()` menutup seluruh `ImageBitmap`, mencabut semua `ObjectURL`, mengosongkan dimensi canvas (`0×0`), dan membersihkan referensi memori.
+- **Proteksi Parser & Arsip**: Pembacaan PDF menonaktifkan eksekusi `eval` (`isEvalSupported: false`) dan membatasi maksimal **100 halaman** per PDF untuk mencegah kehabisan memori tab; ekspor Batch ZIP membersihkan karakter *path* ilegal serta menomori berkas duplikat secara otomatis; dan *Service Worker* (`sw.js`) membatasi *caching* hanya pada origin aplikasi sendiri.
 
 ---
 
