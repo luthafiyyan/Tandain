@@ -235,6 +235,61 @@ test('Watermark: Teks sangat panjang (120+ karakter) di-wrap otomatis tanpa tump
   }
 });
 
+test('Anti-AI protection: securityMesh draws mesh lines and dynamicJitter varies tile alpha/rotation deterministically', () => {
+  const calls = [];
+  let meshLineMoves = 0;
+  let meshStrokes = 0;
+  const mockCtx = {
+    save() { calls.push({ type: 'save' }); },
+    restore() { calls.push({ type: 'restore' }); },
+    translate(x, y) { calls.push({ type: 'translate', x, y }); },
+    rotate(rad) { calls.push({ type: 'rotate', rad }); },
+    beginPath() {},
+    moveTo() { meshLineMoves++; },
+    lineTo() {},
+    stroke() { meshStrokes++; },
+    fillText(text, x, y) {
+      calls.push({ type: 'fillText', text, x, y, alpha: this.globalAlpha });
+    },
+    strokeText() {},
+    font: '',
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 0,
+    globalAlpha: 1,
+    textAlign: 'center',
+    textBaseline: 'middle',
+  };
+
+  renderWatermark(mockCtx, 1000, 750, {
+    text: 'RAHASIA ANTI AI',
+    pattern: 'tiled',
+    fontSizePercent: 3.0,
+    opacity: 0.4,
+    angle: -30,
+    spacingX: 25,
+    spacingY: 20,
+    jitterPercent: 0,
+    staggerRows: false,
+    strokeOutline: false,
+    securityMesh: true,
+    dynamicJitter: true,
+    color: '#DC2626',
+  });
+
+  assert.ok(meshLineMoves > 0, 'securityMesh should draw mesh lines');
+  assert.ok(meshStrokes > 0, 'securityMesh should stroke mesh lines');
+
+  const fillTexts = calls.filter((c) => c.type === 'fillText');
+  const rotates = calls.filter((c) => c.type === 'rotate').map((c) => c.rad);
+  assert.ok(fillTexts.length >= 2, 'Should draw multiple tiles');
+
+  const uniqueAlphas = new Set(fillTexts.map((c) => Number(c.alpha.toFixed(4))));
+  const uniqueRotates = new Set(rotates.map((r) => Number(r.toFixed(4))));
+  assert.ok(uniqueAlphas.size > 1, 'dynamicJitter should vary alpha across tiles');
+  assert.ok(uniqueRotates.size > 1, 'dynamicJitter should vary rotation across tiles');
+});
+
 // ===================================================
 // TEST 2: SENSOR MANUAL (REDACTION) MODEL [0..1]
 // ===================================================

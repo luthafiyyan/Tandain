@@ -885,6 +885,9 @@ function applyPresetSettings(newSettings) {
   const sliderJitter = document.getElementById('sliderJitter');
   const checkStagger = document.getElementById('checkStagger');
   const checkOutline = document.getElementById('checkOutline');
+  const checkSecurityMesh = document.getElementById('checkSecurityMesh');
+  const checkDynamicJitter = document.getElementById('checkDynamicJitter');
+  const checkExtraProtection = document.getElementById('checkExtraProtection');
   const customInk = document.getElementById('customColorPicker');
 
   if (inputText) inputText.value = watermarkSettings.text;
@@ -919,6 +922,15 @@ function applyPresetSettings(newSettings) {
   }
   if (checkStagger) checkStagger.checked = Boolean(watermarkSettings.staggerRows);
   if (checkOutline) checkOutline.checked = Boolean(watermarkSettings.strokeOutline);
+  if (checkSecurityMesh) checkSecurityMesh.checked = Boolean(watermarkSettings.securityMesh);
+  if (checkDynamicJitter) checkDynamicJitter.checked = Boolean(watermarkSettings.dynamicJitter);
+  if (checkExtraProtection) {
+    checkExtraProtection.checked = Boolean(
+      watermarkSettings.securityMesh &&
+      watermarkSettings.dynamicJitter &&
+      watermarkSettings.strokeOutline
+    );
+  }
 
   // Pola
   const activePattern = watermarkSettings.pattern || 'tiled';
@@ -949,6 +961,9 @@ function setupAdvancedSliders() {
   const sliderJitter = document.getElementById('sliderJitter');
   const checkStagger = document.getElementById('checkStagger');
   const checkOutline = document.getElementById('checkOutline');
+  const checkSecurityMesh = document.getElementById('checkSecurityMesh');
+  const checkDynamicJitter = document.getElementById('checkDynamicJitter');
+  const checkExtraProtection = document.getElementById('checkExtraProtection');
   const customInk = document.getElementById('customColorPicker');
   const btnSavePreset = document.getElementById('btnSavePreset');
   const btnResetWatermark = document.getElementById('btnResetWatermark');
@@ -987,8 +1002,47 @@ function setupAdvancedSliders() {
     preview.setWatermarkSettings(watermarkSettings);
   });
 
+  const syncExtraProtectionToggle = () => {
+    if (checkExtraProtection) {
+      checkExtraProtection.checked = Boolean(
+        watermarkSettings.securityMesh &&
+        watermarkSettings.dynamicJitter &&
+        watermarkSettings.strokeOutline
+      );
+    }
+  };
+
   checkOutline?.addEventListener('change', (e) => {
     watermarkSettings.strokeOutline = e.target.checked;
+    syncExtraProtectionToggle();
+    clearActivePresetHighlight();
+    preview.setWatermarkSettings(watermarkSettings);
+  });
+
+  checkSecurityMesh?.addEventListener('change', (e) => {
+    watermarkSettings.securityMesh = e.target.checked;
+    syncExtraProtectionToggle();
+    clearActivePresetHighlight();
+    preview.setWatermarkSettings(watermarkSettings);
+  });
+
+  checkDynamicJitter?.addEventListener('change', (e) => {
+    watermarkSettings.dynamicJitter = e.target.checked;
+    syncExtraProtectionToggle();
+    clearActivePresetHighlight();
+    preview.setWatermarkSettings(watermarkSettings);
+  });
+
+  checkExtraProtection?.addEventListener('change', (e) => {
+    const enabled = e.target.checked;
+    watermarkSettings.securityMesh = enabled;
+    watermarkSettings.dynamicJitter = enabled;
+    if (enabled) {
+      watermarkSettings.strokeOutline = true;
+    }
+    if (checkSecurityMesh) checkSecurityMesh.checked = watermarkSettings.securityMesh;
+    if (checkDynamicJitter) checkDynamicJitter.checked = watermarkSettings.dynamicJitter;
+    if (checkOutline) checkOutline.checked = watermarkSettings.strokeOutline;
     clearActivePresetHighlight();
     preview.setWatermarkSettings(watermarkSettings);
   });

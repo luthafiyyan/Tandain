@@ -112,7 +112,9 @@ export function saveCustomPreset(name, settings) {
     spacingYPercent: Number(settings.spacingYPercent) || 16,
     jitterPercent: Number(settings.jitterPercent ?? 10),
     staggerRows: Boolean(settings.staggerRows),
-    strokeOutline: Boolean(settings.strokeOutline)
+    strokeOutline: Boolean(settings.strokeOutline),
+    securityMesh: Boolean(settings.securityMesh),
+    dynamicJitter: Boolean(settings.dynamicJitter)
   };
 
   const newPreset = {

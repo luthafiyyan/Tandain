@@ -271,6 +271,15 @@
                   <input type="color" id="customColorPicker" class="custom-color-circle" value="#C8372D" title="Warna lain" aria-label="Pilih warna kustom" />
                 </div>
               </div>
+
+              <!-- Proteksi Ekstra Anti-AI -->
+              <div class="list-row">
+                <span class="row-label">Proteksi ekstra</span>
+                <label class="ios-switch">
+                  <input type="checkbox" id="checkExtraProtection" aria-label="Aktifkan proteksi ekstra anti-AI" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
             </div>
           </div>
 
@@ -336,6 +345,24 @@
                   <span class="row-label-sub">Garis tepi teks</span>
                   <label class="ios-switch">
                     <input type="checkbox" id="checkOutline" aria-label="Garis tepi teks" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <!-- Jaring Pengaman (Security Mesh) -->
+                <div class="list-row sub-row">
+                  <span class="row-label-sub">Jaring pengaman</span>
+                  <label class="ios-switch">
+                    <input type="checkbox" id="checkSecurityMesh" aria-label="Jaring pengaman anti-AI" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <!-- Variasi Acak Per Cap -->
+                <div class="list-row sub-row">
+                  <span class="row-label-sub">Variasi acak per cap</span>
+                  <label class="ios-switch">
+                    <input type="checkbox" id="checkDynamicJitter" aria-label="Variasi acak kepekatan dan sudut per cap" />
                     <span class="switch-slider"></span>
                   </label>
                 </div>

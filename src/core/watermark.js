@@ -40,7 +40,9 @@ export const DEFAULT_WATERMARK_SETTINGS = {
   spacingYPercent: 16.0,      // 16% dari lebar gambar
   jitterPercent: 12.0,        // 12% variasi posisi agar sulit dihapus otomatis
   staggerRows: true,          // Baris selang-seling (pola bata)
-  strokeOutline: false        // Garis tepi tipis agar terbaca di latar gelap/terang
+  strokeOutline: false,       // Garis tepi tipis agar terbaca di latar gelap/terang
+  securityMesh: false,        // Jaring pengaman garis gelombang tipis (anti-inpainting)
+  dynamicJitter: false        // Variasi kepekatan & sudut per ubin (anti-segmentation)
 };
 
 function measureTextWidth(ctx, str, fontSizePx) {
@@ -105,6 +107,53 @@ function wrapWatermarkLines(ctx, rawText, maxLineWidth, fontSizePx) {
   return wrapped.length > 0 ? wrapped : [rawText];
 }
 
+function renderSecurityMesh(ctx, width, height, color, baseAlpha) {
+  if (typeof ctx.beginPath !== 'function' || typeof ctx.moveTo !== 'function' || typeof ctx.lineTo !== 'function') {
+    return;
+  }
+
+  ctx.save();
+  ctx.globalAlpha = Math.max(0.03, Math.min(0.45, baseAlpha * 0.42));
+  ctx.strokeStyle = color || '#C8372D';
+  ctx.lineWidth = Math.max(0.75, width * 0.0012);
+
+  const step = Math.max(18, width * 0.045);
+  const waveAmp = Math.max(4, width * 0.008);
+  const waveFreq = (Math.PI * 2) / Math.max(60, width * 0.18);
+  const diagonal = Math.hypot(width, height);
+
+  ctx.translate(width / 2, height / 2);
+  ctx.rotate((-22 * Math.PI) / 180);
+
+  // Gelombang utama
+  for (let y = -diagonal; y <= diagonal; y += step) {
+    ctx.beginPath();
+    let started = false;
+    for (let x = -diagonal; x <= diagonal; x += Math.max(12, width * 0.03)) {
+      const py = y + Math.sin(x * waveFreq) * waveAmp;
+      if (!started) {
+        ctx.moveTo(x, py);
+        started = true;
+      } else {
+        ctx.lineTo(x, py);
+      }
+    }
+    ctx.stroke();
+  }
+
+  // Garis silang halus
+  ctx.rotate((44 * Math.PI) / 180);
+  ctx.globalAlpha = Math.max(0.02, Math.min(0.32, baseAlpha * 0.28));
+  for (let y = -diagonal; y <= diagonal; y += step * 1.4) {
+    ctx.beginPath();
+    ctx.moveTo(-diagonal, y);
+    ctx.lineTo(diagonal, y);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
 /**
  * Render watermark ke konteks canvas
  *
@@ -149,8 +198,15 @@ export function renderWatermark(ctx, width, height, settings = DEFAULT_WATERMARK
   }
 
   // 3. Setup warna dan opacity
-  ctx.globalAlpha = Math.max(0.01, Math.min(1, settings.opacity ?? 0.3));
-  ctx.fillStyle = settings.color || '#059669';
+  const baseAlpha = Math.max(0.01, Math.min(1, settings.opacity ?? 0.3));
+  const inkColor = settings.color || '#059669';
+
+  if (settings.securityMesh) {
+    renderSecurityMesh(ctx, width, height, inkColor, baseAlpha);
+  }
+
+  ctx.globalAlpha = baseAlpha;
+  ctx.fillStyle = inkColor;
 
   if (settings.strokeOutline) {
     const isWhite = String(settings.color || '').toLowerCase() === '#ffffff';
@@ -249,7 +305,18 @@ export function renderWatermark(ctx, width, height, settings = DEFAULT_WATERMARK
       const posX = x + rowOffset + jitX;
       const posY = y + jitY;
 
-      renderTextBlock(posX, posY);
+      if (settings.dynamicJitter) {
+        const alphaMult = 0.74 + hash2d(rowIndex, colIndex, 303) * 0.48; // 0.74x .. 1.22x
+        const angleDeltaDeg = (hash2d(rowIndex, colIndex, 404) * 2 - 1) * 5; // -5° .. +5°
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.05, Math.min(0.95, baseAlpha * alphaMult));
+        ctx.translate(posX, posY);
+        ctx.rotate((angleDeltaDeg * Math.PI) / 180);
+        renderTextBlock(0, 0);
+        ctx.restore();
+      } else {
+        renderTextBlock(posX, posY);
+      }
       colIndex++;
     }
     rowIndex++;
