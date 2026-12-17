@@ -30,10 +30,10 @@ export function getTodayFormatted() {
  * Preset bawaan aplikasi
  */
 export const DEFAULT_WATERMARK_SETTINGS = {
-  text: `Hanya untuk [tujuan] - ${getTodayFormatted()}`,
+  text: `HANYA UNTUK VERIFIKASI - ${getTodayFormatted()}`,
   pattern: 'tiled',           // 'tiled' | 'single' | 'cross'
   fontSizePercent: 3.2,       // 3.2% dari lebar gambar
-  color: '#059669',           // Hijau emerald default
+  color: '#C8372D',           // Merah stempel default
   opacity: 0.30,              // 30% default
   angle: -25,                 // -25 derajat miring
   spacingXPercent: 28.0,      // 28% dari lebar gambar
@@ -170,7 +170,7 @@ export function renderWatermark(ctx, width, height, settings = DEFAULT_WATERMARK
   ctx.save();
 
   const pattern = settings.pattern || 'tiled';
-  const fontName = `'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif`;
+  const fontName = `'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif`;
 
   // 1. Hitung ukuran font berbasis persentase lebar (resolusi independen)
   let fontSizePx = Math.max(8, (settings.fontSizePercent / 100) * width);
@@ -199,7 +199,7 @@ export function renderWatermark(ctx, width, height, settings = DEFAULT_WATERMARK
 
   // 3. Setup warna dan opacity
   const baseAlpha = Math.max(0.01, Math.min(1, settings.opacity ?? 0.3));
-  const inkColor = settings.color || '#059669';
+  const inkColor = settings.color || '#C8372D';
 
   if (settings.securityMesh) {
     renderSecurityMesh(ctx, width, height, inkColor, baseAlpha);

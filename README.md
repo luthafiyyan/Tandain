@@ -47,8 +47,9 @@ Aplikasi ini menggantikan layanan watermark daring yang mengharuskan pengguna me
 - **Penghapusan Metadata EXIF Otomatis & Flattening**: Setiap gambar dirender ulang ke canvas murni sebelum ekspor sehingga metadata EXIF (lokasi GPS, tipe kamera, tanggal foto) terhapus permanen dan watermark menyatu dengan piksel.
 - **Kontrol Format & Kualitas JPG**:
   - Ekspor **PNG** (tajam tanpa kompresi), **JPG** dengan pilihan kualitas (**Tinggi 92%**, **Sedang 75%**, **Ringkas 55%** untuk batas unggah formulir online), serta **PDF** multi-halaman (*flattened* via `pdf-lib`).
+  - Dokumen **PDF multi-halaman** juga dapat diekspor ke gambar **PNG** atau **JPG** per halaman yang otomatis dikemas menjadi arsip **`.ZIP`**.
   - **Batch ZIP** (`JSZip`) untuk mengunduh banyak dokumen sekaligus, dan tombol **Bagikan** kondisional melalui *Web Share API* di perangkat yang mendukung.
-- **Ringan & Cepat (*Lazy-Loading*)**: Library berat (`pdfjs-dist`, `pdf-lib`, `jszip`) dimuat secara dinamis hanya saat dibutuhkan, menjaga bundle JavaScript awal tetap ringan (~58 KB).
+- **Ringan & Cepat (*Lazy-Loading*)**: Library berat (`pdfjs-dist`, `pdf-lib`, `jszip`) dimuat secara dinamis hanya saat dibutuhkan, menjaga bundle JavaScript awal tetap ringan serta seluruh font (`@fontsource/plus-jakarta-sans`) dibundel lokal agar 100% bebas jaringan.
 - **Animasi Logo Saat Proses Berat**: Overlay pemrosesan dengan logo asli Tandain, bilah progres, serta penghormatan `prefers-reduced-motion` yang muncul otomatis saat memuat/merender PDF, banyak dokumen, atau mengemas arsip Batch ZIP.
 
 ---
@@ -74,15 +75,15 @@ default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src
 
 ## 🎨 Desain Sistem & Responsivitas
 
-Dirancang mengikuti prinsip **Apple Human Interface Guidelines**, standar aksesibilitas **WCAG 2.2 AA (`>= 4.5:1`)**, serta penyempurnaan permukaan, tipografi, dan micro-interactions berbasis **[jakubkrehel/skills](https://github.com/jakubkrehel/skills)**:
+Dirancang mengikuti prinsip tipografi editorial (**Plus Jakarta Sans**), tata letak fungsional yang rapi, standar aksesibilitas **WCAG 2.2 AA (`>= 4.5:1`)** termasuk *focus trap* modal, serta atribut ARIA lengkap:
 
 | Aspek | Implementasi |
 | :--- | :--- |
-| **Landing Page Studio** | Latar *ambient glow* + *grid* arsitektural `48px`, header bersih sebelum unggah berkas, hero 2-kolom dengan pratinjau kartu dokumen berstempel, alur 3 langkah, 3 pilar keamanan, seksi *Keperluan Populer*, FAQ interaktif, CTA penutup, animasi *scroll-reveal* berulang (*directional* + *stagger* via `IntersectionObserver`), serta tombol mengambang **Dukung Pengembang** (klik tombol *Pilih Berkas* atau *drag-and-drop*). |
-| **Desktop (`>= 1025px`)** | Tata letak 3-pane studio: Sidebar daftar dokumen di kiri, Stage berpola *dot-matrix* dengan slider *Belah (Before/After)* & setel ulang zoom `100%`, serta Inspector *Inset Grouped* dengan *swatch* warna pada preset. |
+| **Landing Page Studio** | Tampilan pembuka bersih tanpa latar berpola dekoratif berlebihan maupun animasi *scroll-reveal* artifisial; langsung menampilkan header studio, hero 2-kolom dengan kotak *drag-and-drop* interaktif, 3 pilar privasi, FAQ ringkas, dan tautan **Dukung pengembang** di footer. |
+| **Desktop (`>= 1025px`)** | Tata letak 3-pane studio: Sidebar daftar dokumen di kiri, Stage *dot-matrix* dengan bilah mode & *callout* sensor di luar area kanvas agar tidak menutupi dokumen, kanvas zoom dapat digulir vertikal & horizontal (`X/Y`), navigator halaman PDF di bawah kanvas, serta Inspector kanan dengan *swatch* warna pada preset. |
 | **Tablet (`768px`–`1024px`)** | Tata letak adaptif 2-pane/3-pane dengan bilah dokumen horizontal dan tombol *Tambah* yang tetap terjangkau. |
-| **Mobile (`<= 767px`)** | Bilah dokumen *wrapping* bebas gulir samping, toolbar kanvas dalam alur agar tidak menutupi dokumen, *Bottom Sheet Drawer* (`42vh`/`80vh`) dengan tab *Watermark / Sensor / Unduh*, footer responsif ramah `safe-area-inset-bottom`, target sentuh nyaman, dan input `16px`. |
-| **Mode Terang & Gelap** | Palet identitas **Tandain** (*vermilion* stempel + kertas hangat `#F6F5F1` / obsidian `#0B0D13`), mengikuti `prefers-color-scheme` otomatis atau toggle manual dengan adaptasi logo (`Tandain_logo.png` / `Tandain_logo_dark.png`) serta ikon PWA/favicon tajam. |
+| **Mobile (`<= 767px`)** | Bilah dokumen *wrapping* bebas gulir samping, kontrol kanvas di luar area gambar, *Bottom Sheet Drawer* (`36vh`/`68vh`) dengan tab *Watermark / Sensor / Unduh*, footer responsif ramah `safe-area-inset-bottom`, target sentuh diperbesar (`26px–44px`), dan input `16px`. |
+| **Mode Terang & Gelap** | Palet identitas **Tandain** (*vermilion* `#D6360F` / `#C43310` dark + kertas hangat `#F6F5F1` / obsidian `#0B0D13`) yang konsisten hingga sorotan kotak sensor, mengikuti `prefers-color-scheme` otomatis atau toggle manual dengan adaptasi logo (`Tandain_logo.png` / `Tandain_logo_dark.png`). |
 
 ---
 
@@ -103,10 +104,13 @@ npm install
 # 3. Jalankan server pengembangan lokal
 npm run dev
 
-# 4. Build produksi (hasil tersimpan di dist/)
+# 4. Cek sintaks JavaScript modul
+npm run lint
+
+# 5. Build produksi (hasil tersimpan di dist/)
 npm run build
 
-# 5. Pratinjau build produksi
+# 6. Pratinjau build produksi
 npm run preview
 ```
 
@@ -141,9 +145,9 @@ tandain/
 ├── docs/
 │   └── audit/                  # Screenshot kondisi awal & akhir audit responsivitas
 ├── public/
-│   ├── icons/                  # Logo light/dark, favicon, & ikon PWA
+│   ├── icons/                  # Logo light/dark, favicon, & ikon PWA terpusat (tanpa duplikat)
 │   ├── favicon.ico
-│   └── manifest.webmanifest    # Konfigurasi PWA offline
+│   └── manifest.webmanifest    # Konfigurasi PWA offline (terpadu dengan palet Tandain)
 ├── src/
 │   ├── core/
 │   │   ├── cleanup.js          # Pelepasan memori & storage hygiene

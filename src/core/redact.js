@@ -241,15 +241,14 @@ export function renderRedactions(ctx, width, height, boxes = [], selectedBoxId =
 
     // 2. Jika bukan export dan ini adalah kotak terpilih, gambar highlight editing
     if (!isExport && box.id === selectedBoxId) {
-      // Glow effect dan border neon
-      ctx.shadowColor = 'rgba(16, 185, 129, 0.4)';
-      ctx.shadowBlur = 8;
-      ctx.strokeStyle = '#10b981';
+      ctx.shadowColor = 'rgba(214, 54, 15, 0.28)';
+      ctx.shadowBlur = 6;
+      ctx.strokeStyle = '#D6360F';
       ctx.lineWidth = 2.5;
       ctx.strokeRect(bx, by, bw, bh);
       ctx.shadowBlur = 0;
 
-      // Handle pojok bulat modern
+      // Handle pojok bulat presisi
       const handleRadius = Math.max(5, Math.min(10, width * 0.014));
       const corners = [
         [bx, by],
@@ -259,7 +258,7 @@ export function renderRedactions(ctx, width, height, boxes = [], selectedBoxId =
       ];
 
       for (const [cx, cy] of corners) {
-        ctx.fillStyle = '#10b981';
+        ctx.fillStyle = '#D6360F';
         ctx.beginPath();
         ctx.arc(cx, cy, handleRadius + 2, 0, Math.PI * 2);
         ctx.fill();

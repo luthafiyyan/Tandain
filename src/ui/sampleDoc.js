@@ -85,9 +85,9 @@ export async function createDummyKtpBitmap() {
   ctx.fill();
 
   ctx.fillStyle = '#475569';
-  ctx.font = 'bold 12px sans-serif';
+  ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('PAS FOTO', 720, 280);
+  ctx.fillText('PAS FOTO', 720, 338);
 
   ctx.strokeStyle = '#64748b';
   ctx.strokeRect(640, 370, 160, 70);

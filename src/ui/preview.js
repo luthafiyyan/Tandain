@@ -136,8 +136,8 @@ export class DocumentPreview {
     if (!this.activePage) return;
     const { normX, normY } = this.getNormalizedCoordinates(e);
 
-    // 1. Cek garis pembatas Split
-    if (this.viewMode === 'split') {
+    // 1. Cek garis pembatas Split (hanya saat tidak dalam mode sensor)
+    if (this.viewMode === 'split' && !this.isRedactionMode) {
       const rect = this.canvas.getBoundingClientRect();
       const clickPixelX = e.clientX - rect.left;
       const splitPixelX = this.splitRatio * rect.width;
@@ -327,13 +327,13 @@ export class DocumentPreview {
       await document.fonts.ready;
     }
 
-    const stage = this.container.closest('.app-stage') || this.container.parentElement || document.body;
-    const stageW = stage.clientWidth || window.innerWidth;
-    const stageH = stage.clientHeight || window.innerHeight;
+    const viewport = this.container || document.body;
+    const stageW = viewport.clientWidth || window.innerWidth;
+    const stageH = viewport.clientHeight || window.innerHeight;
 
-    // Margin aman untuk stage padding dan floating toolbar
-    const maxAvailableW = Math.max(280, stageW - 48);
-    const maxAvailableH = Math.max(280, stageH - 120);
+    // Margin aman di dalam viewport canvas yang dapat di-scroll
+    const maxAvailableW = Math.max(240, stageW - 32);
+    const maxAvailableH = Math.max(200, stageH - 32);
     const docAspect = this.activePage.width / this.activePage.height;
 
     let baseWidth = maxAvailableW;
@@ -377,8 +377,8 @@ export class DocumentPreview {
 
       if (this.creatingBox) {
         ctx.save();
-        ctx.fillStyle = 'rgba(0, 122, 255, 0.16)';
-        ctx.strokeStyle = '#007AFF';
+        ctx.fillStyle = 'rgba(214, 54, 15, 0.16)';
+        ctx.strokeStyle = '#D6360F';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 4]);
         const bx = Math.round(this.creatingBox.x * renderW);
@@ -450,7 +450,7 @@ export class DocumentPreview {
       ctx.roundRect(12, 12, 46, 22, 6);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+      ctx.font = '600 11px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('Asli', 35, 23);
@@ -460,7 +460,7 @@ export class DocumentPreview {
       ctx.roundRect(renderW - 58, 12, 46, 22, 6);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+      ctx.font = '600 11px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.fillText('Hasil', renderW - 35, 23);
 
       ctx.restore();

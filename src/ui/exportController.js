@@ -36,21 +36,49 @@ export function setupDownloadControls({
     btnShare.style.display = 'inline-flex';
   }
 
+  const updateFormatUI = () => {
+    const { loadedDocuments, activeDocIndex } = getState();
+    const doc = loadedDocuments[activeDocIndex];
+    const isMultiPageImageExport = Boolean(doc && doc.pages.length > 1 && exportFormat !== 'pdf');
+
+    if (formatLabel) {
+      formatLabel.textContent = isMultiPageImageExport
+        ? `${exportFormat.toUpperCase()} · ZIP`
+        : exportFormat.toUpperCase();
+    }
+    if (jpgQualityRow) jpgQualityRow.style.display = exportFormat === 'jpg' ? 'flex' : 'none';
+    if (formatHintText) {
+      formatHintText.textContent = isMultiPageImageExport
+        ? `PDF ${doc.pages.length} halaman akan diekspor sebagai arsip ZIP berisi berkas ${exportFormat.toUpperCase()} per halaman.`
+        : (FORMAT_HINTS[exportFormat] || FORMAT_HINTS.png);
+    }
+  };
+
+  window.addEventListener('tandain:doc-changed', updateFormatUI);
+
   formatBtns.forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
     btn.addEventListener('click', () => {
-      formatBtns.forEach(b => b.classList.remove('active'));
+      formatBtns.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
       btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
       exportFormat = btn.getAttribute('data-format') || 'png';
-      if (formatLabel) formatLabel.textContent = exportFormat.toUpperCase();
-      if (jpgQualityRow) jpgQualityRow.style.display = exportFormat === 'jpg' ? 'flex' : 'none';
-      if (formatHintText) formatHintText.textContent = FORMAT_HINTS[exportFormat] || FORMAT_HINTS.png;
+      updateFormatUI();
     });
   });
 
   qualityBtns.forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
     btn.addEventListener('click', () => {
-      qualityBtns.forEach(b => b.classList.remove('active'));
+      qualityBtns.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
       btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
       jpgQuality = parseFloat(btn.getAttribute('data-quality')) || 0.92;
     });
   });

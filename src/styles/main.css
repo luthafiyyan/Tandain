@@ -3,9 +3,10 @@
  * Mengimpor design tokens dan komponen dasar.
  */
 
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
-@import '@fontsource/inter/600.css';
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/500.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
 @import './tokens.css';
 @import './components.css';
 
@@ -144,11 +145,8 @@ button, input, textarea, select {
   display: none;
 }
 
-.status-indicator {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--status-safe);
+.privacy-icon {
+  color: var(--status-safe);
   flex-shrink: 0;
 }
 
@@ -313,12 +311,10 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
   letter-spacing: 0.06em;
 }
 
-.sidebar-badge {
-  font-size: 11px;
+.sidebar-count {
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-secondary);
-  background: var(--bg-secondary);
-  padding: 2px 7px;
-  border-radius: var(--radius-pill);
 }
 
 .doc-list-scroll {
@@ -363,18 +359,15 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
 }
 
 .doc-format-pill {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
-  padding: 1px 4px;
-  border-radius: 4px;
-  background: var(--bg-secondary);
-  color: var(--text-secondary);
-  letter-spacing: 0.03em;
+  color: var(--text-tertiary);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
 }
 
 .doc-list-item.active .doc-format-pill {
-  background: var(--accent);
-  color: var(--text-on-accent);
+  color: var(--accent);
 }
 
 .doc-title-text {
@@ -388,16 +381,20 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
   background: transparent;
   color: var(--text-tertiary);
   cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  display: flex;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.6;
+  flex-shrink: 0;
+  opacity: 0.72;
+  transition: background-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
 }
 
 .btn-doc-remove:hover {
   opacity: 1;
+  background: var(--destructive-subtle);
   color: var(--destructive);
 }
 
@@ -424,20 +421,20 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
   padding: 20px;
 }
 
-/* Latar landing page: ambient glow khas Tandain + grid arsitektural halus */
 body:has(#appWorkspace.is-empty) .app-stage {
   background-color: var(--bg-window);
-  background-image:
-    radial-gradient(60% 45% at 14% 8%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 70%),
-    radial-gradient(50% 40% at 88% 18%, color-mix(in srgb, var(--status-safe) 8%, transparent), transparent 65%),
-    linear-gradient(to right, color-mix(in srgb, var(--separator) 55%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--separator) 55%, transparent) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-image: none;
+  padding: 32px 24px 40px;
+}
+
+body:has(#appWorkspace:not(.is-empty)) .app-stage {
+  overflow: hidden;
+  padding: 0;
 }
 
 .dropzone-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 36px;
   align-items: center;
 }
@@ -448,41 +445,32 @@ body:has(#appWorkspace.is-empty) .app-stage {
   align-items: flex-start;
 }
 
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--status-safe) 12%, var(--bg-surface));
-  border: 1px solid color-mix(in srgb, var(--status-safe) 26%, transparent);
+.hero-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--status-safe);
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .dropzone-title {
-  font-size: clamp(28px, 3.6vw, 42px);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
   text-wrap: balance;
   color: var(--text-primary);
   margin-bottom: 14px;
-}
-
-.hero-title-accent {
-  color: var(--accent);
 }
 
 .dropzone-sub {
   font-size: 15px;
   color: var(--text-secondary);
   margin-bottom: 24px;
-  line-height: 1.55;
+  line-height: 1.58;
   text-wrap: pretty;
-  max-width: 48ch;
+  max-width: 50ch;
 }
 
 .dropzone-actions {
@@ -494,16 +482,15 @@ body:has(#appWorkspace.is-empty) .app-stage {
 }
 
 .btn-hero-primary {
-  height: 46px;
+  height: 44px;
   padding: 0 22px;
-  font-size: 15px;
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent-fill) 30%, transparent);
+  font-size: 14px;
 }
 
 .btn-hero-secondary {
-  height: 46px;
-  padding: 0 20px;
-  font-size: 15px;
+  height: 44px;
+  padding: 0 18px;
+  font-size: 14px;
 }
 
 .hero-formats {
@@ -512,209 +499,116 @@ body:has(#appWorkspace.is-empty) .app-stage {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-}
-
-.format-tag {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: var(--bg-surface);
-  border: 1px solid var(--card-border);
-  color: var(--text-secondary);
-}
-
-.format-meta {
   font-size: 12px;
+  font-weight: 500;
   color: var(--text-tertiary);
-  margin-left: 4px;
 }
 
-/* Frame Dropzone Visual & Kartu Dokumen Berstempel */
+/* Frame Dropzone Interaktif */
 .hero-visual {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
 }
 
 .hero-drop-frame {
   width: 100%;
-  max-width: 360px;
+  min-height: 248px;
   background: var(--bg-surface);
   border: 1.5px dashed var(--card-border);
-  border-radius: 20px;
-  padding: 24px 20px 18px;
+  border-radius: 16px;
+  padding: 28px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  box-shadow: var(--shadow-md);
-  transition: border-color var(--duration-normal) var(--ease-apple), box-shadow var(--duration-normal) var(--ease-apple), transform var(--duration-normal) var(--ease-apple);
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
 }
 
-.empty-dropzone:hover .hero-drop-frame,
+.hero-drop-frame:hover,
 .empty-dropzone.drag-over .hero-drop-frame {
   border-color: var(--accent);
-  box-shadow: var(--focus-ring), var(--shadow-lg);
+  background: color-mix(in srgb, var(--accent) 4%, var(--bg-surface));
+  box-shadow: var(--shadow-md);
 }
 
-.hero-drop-hint {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-tertiary);
-  text-align: center;
-}
-
-.hero-doc-card {
-  width: 100%;
-  max-width: 296px;
-  background: var(--bg-window);
-  border: 1px solid var(--card-border);
-  border-radius: 14px;
-  padding: 16px;
-  position: relative;
-  overflow: hidden;
-  box-shadow: var(--shadow-lg);
-  transform: rotate(-1.5deg);
-  transition: transform 0.25s var(--ease-apple);
-}
-
-.empty-dropzone:hover .hero-doc-card {
-  transform: rotate(0deg) translateY(-2px);
-}
-
-/* Alur Kerja 3 Langkah */
-.hero-steps-bar {
-  margin-top: 24px;
-  padding: 10px 16px;
+.drop-frame-icon {
+  width: 52px;
+  height: 52px;
   border-radius: 12px;
-  background: var(--bg-surface);
-  border: 1px solid var(--card-border);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px 16px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-.hero-step-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.hero-step-num {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
   background: var(--accent-subtle);
   color: var(--accent);
-  font-size: 11px;
-  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: 6px;
 }
 
-.hero-step-sep {
+.drop-frame-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.drop-frame-sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  max-width: 28ch;
+  line-height: 1.45;
+}
+
+.drop-frame-note {
+  margin-top: 6px;
+  font-size: 12px;
   color: var(--text-tertiary);
 }
 
-/* 3 Pilar Keamanan di Bawah Hero */
+/* 3 Kemampuan Inti di Bawah Hero */
 .hero-pillars {
-  margin-top: 14px;
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--separator);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 24px;
 }
 
-.hero-pillar-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  padding: 14px 16px;
+.hero-pillar-item {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  box-shadow: var(--shadow-sm);
-}
-
-.pillar-kicker {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--accent);
+  gap: 6px;
 }
 
 .pillar-title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--text-primary);
 }
 
 .pillar-desc {
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--text-secondary);
 }
 
-/* Seksi Landing Page Tambahan (Use Cases, FAQ, CTA Penutup) */
+/* Seksi FAQ Ringkas */
 .landing-section {
-  margin-top: 36px;
-}
-
-.landing-section-head {
-  margin-bottom: 14px;
-}
-
-.section-eyebrow {
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-  margin-bottom: 4px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--separator);
 }
 
 .section-title {
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
-  line-height: 1.25;
-}
-
-.usecase-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.usecase-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  box-shadow: var(--shadow-sm);
-}
-
-.usecase-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.usecase-desc {
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--text-secondary);
+  line-height: 1.3;
+  margin-bottom: 14px;
 }
 
 .faq-list {
@@ -729,7 +623,6 @@ body:has(#appWorkspace.is-empty) .app-stage {
   border: 1px solid var(--card-border);
   border-radius: 12px;
   padding: 12px 16px;
-  box-shadow: var(--shadow-sm);
 }
 
 .faq-question {
@@ -765,7 +658,7 @@ body:has(#appWorkspace.is-empty) .app-stage {
   padding-top: 8px;
   border-top: 1px solid var(--separator-subtle);
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--text-secondary);
 }
 
@@ -778,223 +671,31 @@ body:has(#appWorkspace.is-empty) .app-stage {
   color: var(--text-primary);
 }
 
-.landing-cta-band {
-  margin-top: 32px;
-  margin-bottom: 12px;
-  padding: 20px 24px;
-  border-radius: 16px;
-  background: var(--bg-surface);
-  border: 1px solid var(--card-border);
-  box-shadow: var(--shadow-md);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-
-.landing-cta-title {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 4px;
-}
-
-.landing-cta-sub {
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-/* Animasi Scroll Berulang (Directional Scroll Reveal) */
-.scroll-anim-ready [data-scroll] {
-  opacity: 0;
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
-}
-
-.scroll-anim-ready [data-scroll="up"] {
-  transform: translate3d(0, 36px, 0) scale(0.96);
-}
-
-.scroll-anim-ready [data-scroll="left"] {
-  transform: translate3d(-48px, 0, 0) scale(0.96);
-}
-
-.scroll-anim-ready [data-scroll="right"] {
-  transform: translate3d(48px, 0, 0) scale(0.96);
-}
-
-.scroll-anim-ready [data-scroll].is-inview {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-}
-
-.scroll-anim-ready .hero-pillar-card.is-inview:nth-child(2),
-.scroll-anim-ready .usecase-card.is-inview:nth-child(2),
-.scroll-anim-ready .faq-item.is-inview:nth-child(2) {
-  transition-delay: 70ms;
-}
-
-.scroll-anim-ready .hero-pillar-card.is-inview:nth-child(3),
-.scroll-anim-ready .usecase-card.is-inview:nth-child(3),
-.scroll-anim-ready .faq-item.is-inview:nth-child(3) {
-  transition-delay: 140ms;
-}
-
-.scroll-anim-ready .usecase-card.is-inview:nth-child(4),
-.scroll-anim-ready .faq-item.is-inview:nth-child(4) {
-  transition-delay: 210ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scroll-anim-ready [data-scroll] {
-    opacity: 1;
-    transform: none !important;
-    transition: none !important;
-  }
-}
-
-.hero-doc-wm-layer {
-  position: absolute;
-  inset: -24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  align-items: center;
-  transform: rotate(-22deg);
-  pointer-events: none;
-  z-index: 2;
-}
-
-.hero-doc-wm-layer span {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-  opacity: 0.28;
-  white-space: nowrap;
-  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-
-.hero-doc-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-  position: relative;
-  z-index: 1;
-}
-
-.hero-doc-kicker {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--text-tertiary);
-}
-
-.hero-doc-chip {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--status-safe) 14%, transparent);
-  color: var(--status-safe);
-}
-
-.hero-doc-body {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 16px;
-  position: relative;
-  z-index: 1;
-}
-
-.hero-doc-lines {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.hero-doc-nik {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.hero-doc-label {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--text-secondary);
-}
-
-.hero-redact-bar {
-  flex: 1;
-  height: 11px;
-  border-radius: 3px;
-  background: #090D16;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-}
-
-.hero-line {
-  height: 7px;
-  border-radius: 4px;
-  background: var(--bg-tertiary);
-}
-
-.hero-line.w-85 { width: 85%; }
-.hero-line.w-70 { width: 70%; }
-.hero-line.w-60 { width: 60%; }
-
-.hero-doc-avatar {
-  width: 50px;
-  height: 62px;
-  border-radius: 8px;
-  background: var(--bg-tertiary);
-  border: 1px solid var(--separator);
-  flex-shrink: 0;
-}
-
-.hero-doc-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 10px;
-  border-top: 1px dashed var(--separator);
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  position: relative;
-  z-index: 1;
-}
-
-.hero-stamp-pill {
-  color: var(--accent);
-  font-weight: 700;
-}
-
 /* Stage Pratinjau Dokumen */
 .stage-viewport {
-  min-width: 100%;
-  min-height: 100%;
-  margin: auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  overflow: hidden;
   position: relative;
-  padding: 68px 24px 68px 24px;
-  box-sizing: border-box;
 }
 
-/* Floating Subtoolbar Pratinjau */
-.stage-floating-bar {
-  position: absolute;
-  top: 16px;
+.stage-top-controls {
+  flex-shrink: 0;
+  width: 100%;
+  padding: 12px 16px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   z-index: 20;
+}
+
+/* Subtoolbar Pratinjau (Sticky di atas stage) */
+.stage-floating-bar {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1003,21 +704,7 @@ body:has(#appWorkspace.is-empty) .app-stage {
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-md);
   border: 1px solid var(--card-border);
-}
-
-.stage-sensor-btn {
-  flex: 0 0 auto;
-  font-weight: 500;
-  padding: 5px 12px;
-  border-radius: 6px;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--duration-fast) ease-out, color var(--duration-fast) ease-out;
-}
-
-.stage-sensor-btn.active {
-  background: var(--accent-fill);
-  color: var(--text-on-accent);
-  box-shadow: var(--shadow-sm);
+  max-width: 100%;
 }
 
 .stage-bar-actions {
@@ -1035,8 +722,8 @@ body:has(#appWorkspace.is-empty) .app-stage {
 }
 
 .btn-icon-subtle {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   border: none;
   background: transparent;
@@ -1045,7 +732,7 @@ body:has(#appWorkspace.is-empty) .app-stage {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: background-color 0.12s ease, color 0.12s ease;
 }
 
 .btn-icon-subtle:hover:not(:disabled) {
@@ -1061,13 +748,13 @@ body:has(#appWorkspace.is-empty) .app-stage {
 .zoom-reset-btn {
   background: transparent;
   border: none;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
   padding: 4px 6px;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  min-width: 40px;
+  min-width: 44px;
   text-align: center;
 }
 
@@ -1076,17 +763,22 @@ body:has(#appWorkspace.is-empty) .app-stage {
   color: var(--text-primary);
 }
 
-/* Canvas Stage Wrapper */
+/* Canvas Stage Wrapper (Scrollable X & Y saat zoom > 100%) */
 .canvas-stage-wrapper {
-  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--separator) transparent;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: auto;
+  padding: 16px;
 }
 
 #previewCanvas {
   display: block;
+  margin: auto;
+  flex-shrink: 0;
   border-radius: 4px;
   outline: 1px solid oklch(0 0 0 / 0.1);
   outline-offset: -1px;
@@ -1099,21 +791,18 @@ body:has(#appWorkspace.is-empty) .app-stage {
   outline-color: oklch(1 0 0 / 0.1);
 }
 
-/* Callout Kotak Sensor Terpilih */
+/* Callout Kotak Sensor Terpilih (di luar area kanvas) */
 .selection-callout {
-  position: absolute;
-  top: 16px;
   background: var(--bg-surface);
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-sm);
   border: 1px solid var(--card-border);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-size: 12px;
   color: var(--text-secondary);
-  z-index: 25;
 }
 
 .btn-callout-delete {
@@ -1122,16 +811,17 @@ body:has(#appWorkspace.is-empty) .app-stage {
   color: var(--destructive);
   font-weight: 600;
   cursor: pointer;
+  padding: 2px 4px;
 }
 
-/* Floating Pager PDF */
+/* Pager PDF Multi-halaman (di bawah kanvas tanpa tumpang tindih) */
 .pdf-floating-pager {
-  position: absolute;
-  bottom: 16px;
+  flex-shrink: 0;
+  margin: 4px 0 12px;
   background: var(--bg-surface);
   border: 1px solid var(--card-border);
   box-shadow: var(--shadow-md);
-  padding: 4px 12px;
+  padding: 5px 14px;
   border-radius: var(--radius-pill);
   display: flex;
   align-items: center;
@@ -1143,8 +833,10 @@ body:has(#appWorkspace.is-empty) .app-stage {
   background: transparent;
   border: none;
   font-size: 12px;
+  font-weight: 600;
   color: var(--accent);
   cursor: pointer;
+  padding: 2px 4px;
 }
 
 .pager-btn:disabled {
@@ -1433,6 +1125,7 @@ body:has(#appWorkspace.is-empty) .app-stage {
 .preset-chip-del {
   background: transparent;
   border: none;
+  min-width: 30px;
   padding: 0 8px;
   color: var(--text-tertiary);
   cursor: pointer;
@@ -1453,8 +1146,8 @@ body:has(#appWorkspace.is-empty) .app-stage {
 }
 
 .color-dot {
-  width: 20px;
-  height: 20px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   border: none;
   cursor: pointer;
@@ -1479,8 +1172,8 @@ body:has(#appWorkspace.is-empty) .app-stage {
 }
 
 .custom-color-circle {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   border: 1px solid var(--separator);
   cursor: pointer;
@@ -1599,65 +1292,6 @@ body:has(#appWorkspace.is-empty) .app-stage {
   .footer-link:hover {
     text-decoration: underline;
   }
-}
-
-/* Tombol Dukungan Mengambang (Dukung Pengembang) */
-.support-fab {
-  position: fixed;
-  right: 22px;
-  bottom: 44px;
-  z-index: 40;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #FACC15;
-  color: #1F2937;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  box-shadow: var(--shadow-md);
-  transition: transform 0.2s var(--ease-apple), background-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-@media (hover: hover) {
-  .support-fab:hover {
-    background: #EAB308;
-    transform: scale(1.06);
-    box-shadow: var(--shadow-lg);
-  }
-}
-
-.support-fab:active {
-  transform: scale(0.95);
-}
-
-.support-fab-tooltip {
-  position: absolute;
-  right: calc(100% + 10px);
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 6px 11px;
-  border-radius: 8px;
-  background: var(--toast-bg);
-  color: var(--toast-text);
-  border: 1px solid var(--card-border);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-  box-shadow: var(--shadow-md);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-.support-fab:hover .support-fab-tooltip,
-.support-fab:focus-visible .support-fab-tooltip {
-  opacity: 1;
-}
-
-body:has(#appWorkspace:not(.is-empty)) .support-fab {
-  display: none;
 }
 
 /* ===================================================
@@ -1954,17 +1588,12 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
     height: auto;
     min-height: 28px;
     padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
-    font-size: 10.5px;
-    line-height: 1.35;
+    font-size: 11px;
+    line-height: 1.4;
     text-align: center;
   }
 
-  .support-fab {
-    right: 16px;
-    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
-  }
-
-  /* Toolbar ringkas ala iOS Navigation Bar */
+  /* Toolbar ringkas */
   .app-toolbar {
     height: 50px;
     width: 100%;
@@ -1981,8 +1610,8 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
   }
 
   .app-logo-img {
-    height: 32px;
-    max-width: 144px;
+    height: 30px;
+    max-width: 136px;
   }
 
   .privacy-label {
@@ -2000,7 +1629,6 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
     display: inline;
   }
 
-  /* Popover Privasi Adaptif di Layar Kecil */
   .popover-anchor {
     position: static;
   }
@@ -2014,7 +1642,7 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
   }
 
   .toolbar-center {
-    display: none; /* Pindah ke tab bar segmented di bottom sheet */
+    display: none;
   }
 
   .toolbar-right {
@@ -2032,10 +1660,9 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
     font-size: 12px;
   }
 
-  /* Toast mengambang di bawah saat empty, atau tepat di atas bottom sheet saat aktif (tidak menutupi toolbar) */
   .toast-stack {
     top: auto;
-    bottom: calc(42vh + 10px);
+    bottom: calc(36vh + 10px);
     width: auto;
     max-width: calc(100vw - 24px);
   }
@@ -2050,7 +1677,6 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
     padding: 7px 14px;
   }
 
-  /* Workspace satu kolom: Stage di atas, Inspector di bottom sheet */
   .app-workspace {
     display: flex;
     flex-direction: column;
@@ -2063,7 +1689,6 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
     position: relative;
   }
 
-  /* Bilah Dokumen Adaptif (Wrapping, bebas horizontal scroll) + Tombol Tambah */
   .app-sidebar {
     display: flex;
     flex-direction: row;
@@ -2071,7 +1696,7 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
     align-items: center;
     gap: 6px 8px;
     height: auto;
-    max-height: 96px;
+    max-height: 82px;
     border-right: none;
     border-bottom: 1px solid var(--separator);
     background: var(--bg-surface);
@@ -2088,7 +1713,7 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
 
   .btn-tinted-compact {
     display: inline-flex;
-    min-height: 38px;
+    min-height: 36px;
     padding: 0 12px;
   }
 
@@ -2105,34 +1730,53 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
 
   .doc-list-item {
     flex-shrink: 0;
-    padding: 6px 10px;
+    padding: 4px 8px 4px 10px;
     font-size: 12px;
     min-height: 36px;
     height: auto;
   }
 
-  /* Stage pratinjau dokumen di atas sheet */
+  .btn-doc-remove {
+    width: 32px;
+    height: 32px;
+  }
+
   .app-stage {
     flex: 1;
     min-height: 0;
     width: 100%;
     overflow: auto;
-    padding: 10px;
+    padding: 16px 14px;
     display: flex;
     flex-direction: column;
   }
 
+  body:has(#appWorkspace.is-empty) .app-stage {
+    padding: 18px 14px 28px;
+  }
+
+  body:has(#appWorkspace:not(.is-empty)) .app-stage {
+    overflow: hidden;
+    padding: 0;
+  }
+
   .stage-viewport {
-    padding: 4px 4px 12px 4px;
-    min-height: 100%;
+    height: 100%;
     width: 100%;
     max-width: 100%;
-    justify-content: flex-start;
-    gap: 8px;
+  }
+
+  .stage-top-controls {
+    padding: 8px 10px 4px;
+    gap: 6px;
+  }
+
+  .canvas-stage-wrapper {
+    padding: 8px 10px;
   }
 
   .empty-dropzone {
-    padding: 4px 2px 72px;
+    padding: 0 0 24px;
     width: 100%;
     max-width: 100%;
     margin: 0;
@@ -2140,18 +1784,12 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
 
   .dropzone-grid {
     grid-template-columns: 1fr;
-    gap: 18px;
-  }
-
-  .hero-badge {
-    font-size: 11px;
-    padding: 4px 10px;
-    margin-bottom: 10px;
+    gap: 20px;
   }
 
   .dropzone-title {
     font-size: 25px;
-    line-height: 1.12;
+    line-height: 1.15;
     margin-bottom: 10px;
   }
 
@@ -2170,49 +1808,27 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
     margin-top: 12px;
   }
 
-  .hero-visual {
-    display: flex;
-  }
-
   .hero-drop-frame {
-    max-width: 100%;
-    padding: 16px 14px 12px;
-    border-radius: 16px;
-    gap: 10px;
-  }
-
-  .hero-doc-card {
-    max-width: 270px;
-    transform: none;
-    padding: 13px;
-  }
-
-  .hero-steps-bar {
-    margin-top: 14px;
-    padding: 10px 12px;
-    justify-content: flex-start;
-    gap: 8px 12px;
-  }
-
-  .hero-step-sep {
-    display: none;
+    min-height: 170px;
+    padding: 20px 16px;
   }
 
   .hero-pillars {
-    margin-top: 10px;
+    margin-top: 24px;
+    padding-top: 18px;
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 14px;
   }
 
   .landing-section {
-    margin-top: 22px;
+    margin-top: 24px;
+    padding-top: 18px;
   }
 
   .section-title {
-    font-size: 18px;
+    font-size: 16px;
   }
 
-  .usecase-grid,
   .faq-list {
     grid-template-columns: 1fr;
     gap: 8px;
@@ -2222,34 +1838,14 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
     min-height: 36px;
   }
 
-  .landing-cta-band {
-    margin-top: 22px;
-    padding: 16px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-
-  .landing-cta-band .btn-hero-primary {
-    width: 100%;
-  }
-
-  .hero-pillar-card {
-    padding: 12px 14px;
-  }
-
-  /* Subtoolbar Pratinjau dalam flow agar tidak pernah menutupi dokumen di mobile */
   .stage-floating-bar {
-    position: static;
-    transform: none;
-    padding: 6px 8px;
-    gap: 6px 8px;
+    padding: 4px 6px;
+    gap: 4px 6px;
     width: 100%;
     max-width: 100%;
     flex-wrap: wrap;
     justify-content: space-between;
     border-radius: 12px;
-    flex-shrink: 0;
   }
 
   .stage-floating-bar .segmented-control {
@@ -2263,33 +1859,25 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
     min-height: 32px;
   }
 
-  .stage-sensor-btn {
-    flex: 0 0 auto;
-    padding: 4px 12px;
-    font-size: 12px;
-    min-height: 32px;
-    background: var(--bg-secondary);
-  }
-
   .stage-bar-actions {
     width: 100%;
     justify-content: space-between;
-    padding: 2px 2px 0;
+    padding: 4px 2px 0;
     border-top: 1px solid var(--separator-subtle);
   }
 
   .btn-icon-subtle {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    min-height: 32px;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
   }
 
   .bar-divider {
     display: none;
   }
 
-  /* Bottom Sheet Drawer iOS Mobile dengan Detents (Half: 42vh, Expanded: 80vh) */
+  /* Bottom Sheet Drawer Mobile (Half: 36vh, Expanded: 68vh) */
   .app-inspector {
     position: relative;
     border-left: none;
@@ -2300,16 +1888,16 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
     box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.12);
     display: flex;
     flex-direction: column;
-    height: 42vh;
-    max-height: 42vh;
+    height: 36vh;
+    max-height: 36vh;
     flex-shrink: 0;
     transition: height 0.3s cubic-bezier(0.16, 1, 0.3, 1), max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     z-index: 30;
   }
 
   .app-inspector.expanded {
-    height: 80vh;
-    max-height: 80vh;
+    height: 68vh;
+    max-height: 68vh;
   }
 
   .mobile-drawer-handle {
@@ -2348,7 +1936,6 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
     gap: 14px;
   }
 
-  /* Target sentuh nyaman di mobile sesuai panduan Apple HIG */
   .btn-filled,
   .btn-filled-lg,
   .btn-plain,
@@ -2365,22 +1952,20 @@ body:has(#appWorkspace:not(.is-empty)) .support-fab {
 
   .color-dot,
   .custom-color-circle {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
   }
 
   .list-row {
     min-height: 44px;
   }
 
-  /* Mencegah auto-zoom di iOS Safari saat mengetik */
   .ios-input,
   .ios-textarea,
   .purpose-inline-input {
     font-size: 16px;
   }
 
-  /* Tombol unduh penuh di mobile */
   .download-btn-wrap .btn-filled-lg {
     width: 100%;
   }

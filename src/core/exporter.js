@@ -114,8 +114,8 @@ export async function exportDocument(doc, redactionManager, watermarkSettings, f
   const baseName = getBaseName(doc.name);
   const jpgQuality = typeof options.jpgQuality === 'number' ? Math.max(0.3, Math.min(1, options.jpgQuality)) : 0.92;
 
-  // Kasus PDF multi-halaman atau export ke format PDF
-  if (format === 'pdf' || (doc.isPdf && doc.pages.length > 1)) {
+  // Kasus ekspor format PDF (dari gambar atau PDF 1/banyak halaman)
+  if (format === 'pdf') {
     if (onProgress) onProgress(`Memproses PDF: ${doc.name}...`);
     const { PDFDocument } = await import('pdf-lib');
     const pdfDoc = await PDFDocument.create();
@@ -150,6 +150,36 @@ export async function exportDocument(doc, redactionManager, watermarkSettings, f
     const filename = `${baseName}_watermarked.pdf`;
 
     return { blob: resultBlob, filename };
+  }
+
+  // Kasus PDF multi-halaman diekspor ke PNG/JPG -> paketkan seluruh halaman sebagai arsip ZIP
+  if (doc.pages.length > 1) {
+    const { default: JSZip } = await import('jszip');
+    const zip = new JSZip();
+    const ext = format === 'jpg' ? 'jpg' : 'png';
+    const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+
+    for (let i = 0; i < doc.pages.length; i++) {
+      if (onProgress) onProgress(`Merender halaman ${i + 1} dari ${doc.pages.length}...`);
+      const page = doc.pages[i];
+      const pageKey = `${doc.id}_p${i}`;
+      const boxes = redactionManager.getBoxes(pageKey);
+      const pageCanvas = await renderFullPageCanvas(page, boxes, watermarkSettings);
+      const blob = format === 'jpg'
+        ? await canvasToBlob(pageCanvas, mime, jpgQuality)
+        : await canvasToBlob(pageCanvas, mime);
+      clearCanvas(pageCanvas);
+
+      const pageNum = String(i + 1).padStart(2, '0');
+      zip.file(`${baseName}_hal-${pageNum}_watermarked.${ext}`, blob);
+    }
+
+    const zipBlob = await zip.generateAsync({
+      type: 'blob',
+      compression: 'DEFLATE',
+      compressionOptions: { level: 6 }
+    });
+    return { blob: zipBlob, filename: `${baseName}_watermarked_${ext}.zip` };
   }
 
   // Kasus Gambar Tunggal (atau halaman pertama jika bukan PDF)

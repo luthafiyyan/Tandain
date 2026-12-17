@@ -9,7 +9,7 @@
   /* =========================================
      1. TIPOGRAFI
      ========================================= */
-  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+  --font-system: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
   --text-xs: 11px;
@@ -80,7 +80,7 @@
 
   --text-primary: #0F172A;
   --text-secondary: #475569;
-  --text-tertiary: #64748B;
+  --text-tertiary: #526075;
   --text-on-accent: #FFFFFF;
 
   --slider-track: rgba(15, 23, 42, 0.18);
@@ -100,8 +100,8 @@
     --accent: #FF6B4A;
     --accent-hover: #FF856B;
     --accent-active: #E0431D;
-    --accent-fill: #E0431D;
-    --accent-fill-hover: #F0522B;
+    --accent-fill: #C43310;
+    --accent-fill-hover: #D63B15;
     --accent-subtle: rgba(255, 107, 74, 0.16);
     --accent-border: rgba(255, 107, 74, 0.34);
 
@@ -125,7 +125,7 @@
 
     --text-primary: #F8FAFC;
     --text-secondary: #94A3B8;
-    --text-tertiary: #64748B;
+    --text-tertiary: #8F9FB5;
     --text-on-accent: #FFFFFF;
 
     --slider-track: rgba(148, 163, 184, 0.32);
@@ -146,8 +146,8 @@
   --accent: #FF6B4A;
   --accent-hover: #FF856B;
   --accent-active: #E0431D;
-  --accent-fill: #E0431D;
-  --accent-fill-hover: #F0522B;
+  --accent-fill: #C43310;
+  --accent-fill-hover: #D63B15;
   --accent-subtle: rgba(255, 107, 74, 0.16);
   --accent-border: rgba(255, 107, 74, 0.34);
 
@@ -171,7 +171,7 @@
 
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
-  --text-tertiary: #64748B;
+  --text-tertiary: #8F9FB5;
   --text-on-accent: #FFFFFF;
 
   --slider-track: rgba(148, 163, 184, 0.32);

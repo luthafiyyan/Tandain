@@ -1,0 +1,6 @@
+{
+  "name": "Tandain",
+  "description": "Beri watermark dan sensor dokumen penting (KTP, KK, NPWP, Ijazah) 100% offline di perangkat Anda.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

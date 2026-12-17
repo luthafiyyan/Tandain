@@ -46,7 +46,7 @@
     <rect x="-95" y="-43" width="190" height="86" rx="9" fill="none" stroke="#C8372D" stroke-width="2.5" stroke-dasharray="7 5"/>
     
     <!-- Top & Bottom Micro-Header -->
-    <text x="0" y="-27" font-family="'JetBrains Mono', monospace, sans-serif" font-size="11" font-weight="700" fill="#C8372D" text-anchor="middle" letter-spacing="3.5">DOKUMEN TERVERIFIKASI</text>
+    <text x="0" y="-27" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#C8372D" text-anchor="middle" letter-spacing="3.5">DOKUMEN TERVERIFIKASI</text>
     
     <!-- Decorative Stars -->
     <path d="M -56 5 L -54 0 L -49 0 L -53 -3 L -51 -8 L -56 -5 L -61 -8 L -59 -3 L -63 0 L -58 0 Z" fill="#C8372D" transform="scale(0.8)"/>
@@ -56,6 +56,6 @@
     <path d="M -22 -12 H 22 V -4 H 5 V 23 H -5 V -4 H -22 Z" fill="#C8372D"/>
     
     <!-- Bottom Micro-Caption -->
-    <text x="0" y="32" font-family="'JetBrains Mono', monospace, sans-serif" font-size="9" font-weight="700" fill="#C8372D" text-anchor="middle" letter-spacing="3">100% OFFLINE</text>
+    <text x="0" y="32" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#C8372D" text-anchor="middle" letter-spacing="3">100% OFFLINE</text>
   </g>
 </svg>

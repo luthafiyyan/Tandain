@@ -85,7 +85,6 @@ document.addEventListener('DOMContentLoaded', () => {
   setupToolbarModes();
   setupResetModal();
   setupKeyboardShortcuts();
-  setupScrollAnimations();
 
   // Mobile Bottom Sheet Detent Toggle (Tap & Touch Swipe)
   const drawerHandle = document.querySelector('.mobile-drawer-handle');
@@ -135,6 +134,58 @@ function setupOfflinePopover() {
 }
 
 // ==========================================
+// HELPER FOCUS TRAP MODAL
+// ==========================================
+function trapFocusInModal(modalEl, onClose) {
+  let previousFocus = null;
+
+  const getFocusable = () => Array.from(
+    modalEl.querySelectorAll('button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])')
+  );
+
+  const handleKeyDown = (e) => {
+    if (modalEl.style.display !== 'flex') return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const items = getFocusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  };
+
+  window.addEventListener('keydown', handleKeyDown);
+
+  const open = (initialFocusEl) => {
+    previousFocus = document.activeElement;
+    modalEl.style.display = 'flex';
+    (initialFocusEl || getFocusable()[0])?.focus();
+  };
+
+  const close = () => {
+    modalEl.style.display = 'none';
+    if (onClose) onClose();
+    if (previousFocus && typeof previousFocus.focus === 'function') {
+      previousFocus.focus();
+    }
+    previousFocus = null;
+  };
+
+  return { open, close };
+}
+
+// ==========================================
 // MODAL ALERT KONFIRMASI ATUR ULANG (RESET)
 // ==========================================
 function setupResetModal() {
@@ -142,30 +193,22 @@ function setupResetModal() {
   const btnTrigger = document.getElementById('btnResetApp');
   const btnCancel = document.getElementById('btnCancelReset');
   const btnConfirm = document.getElementById('btnConfirmReset');
+  if (!modal) return;
+
+  const modalCtrl = trapFocusInModal(modal);
 
   btnTrigger?.addEventListener('click', () => {
-    if (modal) {
-      modal.style.display = 'flex';
-      btnCancel?.focus();
-    }
+    modalCtrl.open(btnCancel);
   });
 
-  btnCancel?.addEventListener('click', () => {
-    if (modal) modal.style.display = 'none';
-  });
+  btnCancel?.addEventListener('click', () => modalCtrl.close());
 
-  modal?.addEventListener('click', (e) => {
-    if (e.target === modal) modal.style.display = 'none';
-  });
-
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal && modal.style.display === 'flex') {
-      modal.style.display = 'none';
-    }
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modalCtrl.close();
   });
 
   btnConfirm?.addEventListener('click', () => {
-    if (modal) modal.style.display = 'none';
+    modalCtrl.close();
     resetAll();
   });
 }
@@ -177,7 +220,7 @@ function setupFileInputs() {
   const dropzoneCard = document.getElementById('dropzoneCard');
   const fileInput = document.getElementById('fileInput');
   const btnBrowse = document.getElementById('btnBrowseFile');
-  const btnBrowseBottom = document.getElementById('btnBrowseFileBottom');
+  const dropFrameButton = document.getElementById('dropFrameButton');
   const btnSample = document.getElementById('btnSampleDoc');
   const btnAddMore = document.getElementById('btnAddMoreDocs');
   const btnAddMoreCompact = document.getElementById('btnAddMoreDocsCompact');
@@ -187,7 +230,7 @@ function setupFileInputs() {
     fileInput?.click();
   });
 
-  btnBrowseBottom?.addEventListener('click', (e) => {
+  dropFrameButton?.addEventListener('click', (e) => {
     e.stopPropagation();
     fileInput?.click();
   });
@@ -291,6 +334,7 @@ function showProcessingOverlay(title, subtext = 'Memproses di perangkatmu...', p
     }
   }
 
+  overlay.setAttribute('aria-busy', 'true');
   overlay.style.display = 'flex';
 }
 
@@ -313,7 +357,10 @@ function updateProcessingOverlay(subtext, percent = null) {
 
 function hideProcessingOverlay() {
   const overlay = document.getElementById('processingOverlay');
-  if (overlay) overlay.style.display = 'none';
+  if (overlay) {
+    overlay.style.display = 'none';
+    overlay.setAttribute('aria-busy', 'false');
+  }
 }
 
 async function handleFiles(files) {
@@ -478,6 +525,7 @@ function updateActiveDocView() {
   preview.setDocumentPage(page, fileKey, redactionManager, watermarkSettings);
   updateSensorList();
   updateUndoRedoButtons();
+  window.dispatchEvent(new CustomEvent('tandain:doc-changed'));
 }
 
 // ==========================================
@@ -490,7 +538,6 @@ function setupToolbarModes() {
   const sensorGroup = document.getElementById('sensorControlsGroup');
   const exportGroup = document.getElementById('exportControlsGroup');
   const checkSensor = document.getElementById('checkSensorMode');
-  const btnToggleStageSensor = document.getElementById('btnToggleStageSensor');
 
   // Mobile Tabs
   const mTabWatermark = document.getElementById('mTabWatermark');
@@ -503,17 +550,20 @@ function setupToolbarModes() {
     const isUnduh = mode === 'unduh';
     const isMobile = window.innerWidth <= 767;
 
-    [tabWatermark, tabSensor].forEach(t => t?.classList.remove('active'));
-    [mTabWatermark, mTabSensor, mTabUnduh].forEach(t => t?.classList.remove('active'));
-
-    if (btnToggleStageSensor) {
-      btnToggleStageSensor.classList.toggle('active', isSensor);
-      btnToggleStageSensor.setAttribute('aria-pressed', String(isSensor));
-    }
+    [tabWatermark, tabSensor].forEach(t => {
+      t?.classList.remove('active');
+      t?.setAttribute('aria-selected', 'false');
+    });
+    [mTabWatermark, mTabSensor, mTabUnduh].forEach(t => {
+      t?.classList.remove('active');
+      t?.setAttribute('aria-selected', 'false');
+    });
 
     if (isWatermark) {
       tabWatermark?.classList.add('active');
+      tabWatermark?.setAttribute('aria-selected', 'true');
       mTabWatermark?.classList.add('active');
+      mTabWatermark?.setAttribute('aria-selected', 'true');
       if (watermarkGroup) watermarkGroup.style.display = 'block';
       if (sensorGroup) sensorGroup.style.display = 'none';
       if (exportGroup) exportGroup.style.display = isMobile ? 'none' : 'block';
@@ -521,14 +571,29 @@ function setupToolbarModes() {
       if (checkSensor) checkSensor.checked = false;
     } else if (isSensor) {
       tabSensor?.classList.add('active');
+      tabSensor?.setAttribute('aria-selected', 'true');
       mTabSensor?.classList.add('active');
+      mTabSensor?.setAttribute('aria-selected', 'true');
       if (watermarkGroup) watermarkGroup.style.display = 'none';
       if (sensorGroup) sensorGroup.style.display = 'block';
       if (exportGroup) exportGroup.style.display = isMobile ? 'none' : 'block';
+      if (preview?.viewMode === 'split') {
+        const btnAfter = document.getElementById('btnViewAfter');
+        const btnSplit = document.getElementById('btnViewSplit');
+        const btnBefore = document.getElementById('btnViewBefore');
+        [btnAfter, btnBefore, btnSplit].forEach(b => {
+          b?.classList.remove('active');
+          b?.setAttribute('aria-selected', 'false');
+        });
+        btnAfter?.classList.add('active');
+        btnAfter?.setAttribute('aria-selected', 'true');
+        preview.setViewMode('after');
+      }
       preview?.setRedactionMode(true);
       if (checkSensor) checkSensor.checked = true;
     } else if (isUnduh) {
       mTabUnduh?.classList.add('active');
+      mTabUnduh?.setAttribute('aria-selected', 'true');
       if (watermarkGroup) watermarkGroup.style.display = 'none';
       if (sensorGroup) sensorGroup.style.display = 'none';
       if (exportGroup) exportGroup.style.display = 'block';
@@ -542,16 +607,13 @@ function setupToolbarModes() {
       if (mTabUnduh?.classList.contains('active')) {
         activateMode('watermark');
       }
+    } else if (tabWatermark?.classList.contains('active') && !mTabUnduh?.classList.contains('active')) {
+      if (exportGroup) exportGroup.style.display = 'none';
     }
   });
 
   tabWatermark?.addEventListener('click', () => activateMode('watermark'));
   tabSensor?.addEventListener('click', () => activateMode('sensor'));
-
-  btnToggleStageSensor?.addEventListener('click', () => {
-    const isCurrentlySensor = preview?.isRedactionMode;
-    activateMode(isCurrentlySensor ? 'watermark' : 'sensor');
-  });
 
   mTabWatermark?.addEventListener('click', () => activateMode('watermark'));
   mTabSensor?.addEventListener('click', () => activateMode('sensor'));
@@ -565,28 +627,6 @@ function setupToolbarModes() {
 // ==========================================
 // STAGE TOOLBAR (VIEW, UNDO, ZOOM)
 // ==========================================
-function setupScrollAnimations() {
-  const dropzoneCard = document.getElementById('dropzoneCard');
-  const stage = document.querySelector('.app-stage');
-  if (!dropzoneCard || typeof IntersectionObserver !== 'function') return;
-
-  const targets = dropzoneCard.querySelectorAll('[data-scroll]');
-  if (targets.length === 0) return;
-
-  dropzoneCard.classList.add('scroll-anim-ready');
-
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      entry.target.classList.toggle('is-inview', entry.isIntersecting);
-    }
-  }, {
-    root: stage || null,
-    rootMargin: '0px 0px -30px 0px',
-    threshold: 0.12
-  });
-
-  targets.forEach((el) => observer.observe(el));
-}
 
 function setupStageToolbar() {
   const btnAfter = document.getElementById('btnViewAfter');
@@ -838,11 +878,22 @@ function setupControlPanel() {
   }
 
   const inputPurpose = document.getElementById('inputPurpose');
+  let lastAutoPurposeText = '';
 
   inputPurpose?.addEventListener('input', (e) => {
     const raw = e.target.value.trim();
-    if (!raw) return;
+    if (!raw) {
+      if (inputText && inputText.value === lastAutoPurposeText) {
+        inputText.value = '';
+        watermarkSettings.text = '';
+        lastAutoPurposeText = '';
+        clearActivePresetHighlight();
+        preview.setWatermarkSettings(watermarkSettings);
+      }
+      return;
+    }
     const formatted = `HANYA UNTUK ${raw.toUpperCase()} - ${getTodayFormatted()}`;
+    lastAutoPurposeText = formatted;
     if (inputText) inputText.value = formatted;
     watermarkSettings.text = formatted;
     clearActivePresetHighlight();
@@ -852,6 +903,7 @@ function setupControlPanel() {
   inputText?.addEventListener('input', (e) => {
     watermarkSettings.text = e.target.value;
     if (inputPurpose) inputPurpose.value = '';
+    lastAutoPurposeText = '';
     clearActivePresetHighlight();
     preview.setWatermarkSettings(watermarkSettings);
   });
@@ -985,7 +1037,7 @@ function renderPresetChips(activeId = null) {
       delBtn.className = 'preset-chip-del';
       delBtn.setAttribute('title', `Hapus preset ${p.name}`);
       delBtn.setAttribute('aria-label', `Hapus preset ${p.name}`);
-      delBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+      delBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
       delBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (deleteCustomPreset(p.id)) {
@@ -1200,10 +1252,7 @@ function setupAdvancedSliders() {
   const inputPresetName = document.getElementById('inputPresetName');
   const btnCancelSave = document.getElementById('btnCancelSavePreset');
   const btnConfirmSave = document.getElementById('btnConfirmSavePreset');
-
-  const closeSaveModal = () => {
-    if (saveModal) saveModal.style.display = 'none';
-  };
+  const saveModalCtrl = saveModal ? trapFocusInModal(saveModal) : null;
 
   const commitSavePreset = () => {
     const name = inputPresetName?.value || '';
@@ -1213,7 +1262,7 @@ function setupAdvancedSliders() {
       return;
     }
     const saved = saveCustomPreset(name.trim(), watermarkSettings);
-    closeSaveModal();
+    saveModalCtrl?.close();
     if (saved) {
       renderPresetChips(saved.id);
       showToast(`Preset "${saved.name}" tersimpan.`);
@@ -1221,27 +1270,21 @@ function setupAdvancedSliders() {
   };
 
   btnSavePreset?.addEventListener('click', () => {
-    if (saveModal) {
+    if (saveModal && saveModalCtrl) {
       if (inputPresetName) inputPresetName.value = '';
-      saveModal.style.display = 'flex';
-      inputPresetName?.focus();
+      saveModalCtrl.open(inputPresetName);
     }
   });
 
-  btnCancelSave?.addEventListener('click', closeSaveModal);
+  btnCancelSave?.addEventListener('click', () => saveModalCtrl?.close());
   btnConfirmSave?.addEventListener('click', commitSavePreset);
   saveModal?.addEventListener('click', (e) => {
-    if (e.target === saveModal) closeSaveModal();
+    if (e.target === saveModal) saveModalCtrl?.close();
   });
   inputPresetName?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
       commitSavePreset();
-    }
-  });
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && saveModal && saveModal.style.display === 'flex') {
-      closeSaveModal();
     }
   });
 }
