@@ -19,6 +19,12 @@
   padding: 0;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 html, body {
   width: 100%;
   height: 100%;
@@ -32,16 +38,44 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html:has(#appWorkspace.is-empty),
+body:has(#appWorkspace.is-empty) {
+  height: auto;
+  min-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.skip-link {
+  position: absolute;
+  top: -48px;
+  left: 16px;
+  z-index: 200;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-fill);
+  color: var(--text-on-accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+  transition: top var(--duration-fast) ease;
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
 button, input, textarea, select {
   font-family: inherit;
   color: inherit;
   font-size: inherit;
 }
 
-/* Aksesibilitas: Fokus Cincin Biru Sistem */
+/* Aksesibilitas: Fokus Cincin Sistem */
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 /* Angka Tabular untuk Penomoran & Slider */
@@ -182,6 +216,30 @@ button, input, textarea, select {
   line-height: 1.4;
 }
 
+/* Navigasi Landing Page (Hanya saat belum ada berkas) */
+.landing-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.landing-nav-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 6px 2px;
+  transition: color 0.15s ease;
+}
+
+.landing-nav-link:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* Toolbar Tengah: Segmented Control Mode */
 .toolbar-center {
   display: flex;
@@ -199,8 +257,8 @@ button, input, textarea, select {
 }
 
 .toolbar-icon-btn {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-sm);
   border: none;
   background: transparent;
@@ -222,10 +280,17 @@ button, input, textarea, select {
   border: none;
   font-size: 13px;
   font-weight: 500;
-  padding: 6px 10px;
+  padding: 7px 10px;
   border-radius: var(--radius-sm);
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: all 0.15s ease;
+}
+
+.toolbar-text-btn:hover {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
 }
 
 .toolbar-text-btn.destructive {
@@ -247,9 +312,17 @@ button, input, textarea, select {
   overflow: hidden;
 }
 
-/* Keadaan awal sebelum ada dokumen: fokus penuh ke area pilih berkas */
+/* Keadaan awal sebelum ada dokumen: halaman penuh mengalir natural hingga footer */
 .app-workspace.is-empty {
   grid-template-columns: 1fr !important;
+  height: auto !important;
+  min-height: calc(100dvh - 52px - 44px);
+  overflow: visible !important;
+}
+
+body:has(#appWorkspace.is-empty) .app-toolbar {
+  position: sticky;
+  top: 0;
 }
 
 .app-workspace.is-empty .app-sidebar,
@@ -257,11 +330,16 @@ button, input, textarea, select {
   display: none !important;
 }
 
-/* Navbar bersih saat landing page (sebelum berkas diunggah): hanya Logo + Toggle Tema */
+/* Visibilitas Toolbar Landing vs Mode Editor */
 body:has(#appWorkspace.is-empty) .popover-anchor,
 body:has(#appWorkspace.is-empty) .toolbar-center,
 body:has(#appWorkspace.is-empty) #btnResetApp,
 body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
+  display: none !important;
+}
+
+body:has(#appWorkspace:not(.is-empty)) .landing-nav,
+body:has(#appWorkspace:not(.is-empty)) .landing-only-btn {
   display: none !important;
 }
 
@@ -304,11 +382,9 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
 }
 
 .sidebar-title {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: var(--text-secondary);
 }
 
 .sidebar-count {
@@ -331,10 +407,9 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 10px;
+  gap: 4px;
+  padding: 3px 4px;
   border-radius: var(--radius-control);
-  cursor: pointer;
-  user-select: none;
   font-size: 13px;
   color: var(--text-primary);
   transition: background-color 0.12s ease;
@@ -347,22 +422,33 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
 .doc-list-item.active {
   background-color: var(--accent-subtle);
   color: var(--accent);
-  font-weight: 500;
 }
 
-.doc-item-left {
+.doc-select-btn {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
   flex: 1;
+  background: transparent;
+  border: none;
+  padding: 6px 6px;
+  border-radius: 7px;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font-weight: inherit;
+}
+
+.doc-list-item.active .doc-select-btn {
+  font-weight: 600;
 }
 
 .doc-format-pill {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text-tertiary);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   flex-shrink: 0;
 }
 
@@ -381,14 +467,14 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
   background: transparent;
   color: var(--text-tertiary);
   cursor: pointer;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  opacity: 0.72;
+  opacity: 0.78;
   transition: background-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
 }
 
@@ -424,7 +510,8 @@ body:has(#appWorkspace.is-empty) #btnDownloadActiveTop {
 body:has(#appWorkspace.is-empty) .app-stage {
   background-color: var(--bg-window);
   background-image: none;
-  padding: 32px 24px 40px;
+  overflow: visible;
+  padding: 40px 24px 56px;
 }
 
 body:has(#appWorkspace:not(.is-empty)) .app-stage {
@@ -434,28 +521,27 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
 
 .dropzone-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 36px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 40px;
+  align-items: stretch;
 }
 
 .dropzone-box {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   align-items: flex-start;
 }
 
 .hero-kicker {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--status-safe);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .dropzone-title {
-  font-size: clamp(28px, 3.4vw, 40px);
+  font-size: clamp(30px, 3.6vw, 44px);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.025em;
@@ -465,12 +551,12 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
 }
 
 .dropzone-sub {
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text-secondary);
   margin-bottom: 24px;
-  line-height: 1.58;
+  line-height: 1.6;
   text-wrap: pretty;
-  max-width: 50ch;
+  max-width: 52ch;
 }
 
 .dropzone-actions {
@@ -504,7 +590,7 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
   color: var(--text-tertiary);
 }
 
-/* Frame Dropzone Interaktif */
+/* Specimen Pratinjau Nyata + Dropzone Interaktif */
 .hero-visual {
   display: flex;
   align-items: stretch;
@@ -513,65 +599,137 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
 
 .hero-drop-frame {
   width: 100%;
-  min-height: 248px;
   background: var(--bg-surface);
-  border: 1.5px dashed var(--card-border);
+  border: 1px solid var(--card-border);
   border-radius: 16px;
-  padding: 28px 24px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
   transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
 }
 
 .hero-drop-frame:hover,
 .empty-dropzone.drag-over .hero-drop-frame {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 4%, var(--bg-surface));
-  box-shadow: var(--shadow-md);
+  background: color-mix(in srgb, var(--accent) 3%, var(--bg-surface));
+  box-shadow: var(--shadow-lg);
+}
+
+.specimen-frame {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg-stage);
+  border: 1px solid var(--separator-subtle);
+}
+
+.specimen-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 856 / 540;
+  border-radius: 6px;
+  box-shadow: var(--shadow-sm);
+}
+
+.specimen-caption {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  padding: 0 2px;
+}
+
+.drop-prompt-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--card-border);
+  background: var(--bg-window);
+  transition: border-color var(--duration-fast) ease;
+}
+
+.hero-drop-frame:hover .drop-prompt-row,
+.empty-dropzone.drag-over .drop-prompt-row {
+  border-color: var(--accent);
 }
 
 .drop-frame-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
   background: var(--accent-subtle);
   color: var(--accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 6px;
+  flex-shrink: 0;
+}
+
+.drop-prompt-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .drop-frame-title {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .drop-frame-sub {
-  font-size: 13px;
-  color: var(--text-secondary);
-  max-width: 28ch;
-  line-height: 1.45;
-}
-
-.drop-frame-note {
-  margin-top: 6px;
   font-size: 12px;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
+  line-height: 1.4;
 }
 
-/* 3 Kemampuan Inti di Bawah Hero */
+/* Cara Kerja 3 Langkah */
+.steps-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.step-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--separator-subtle);
+}
+
+.step-number {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.step-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.step-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* 3 Kemampuan Inti */
 .hero-pillars {
-  margin-top: 36px;
-  padding-top: 24px;
-  border-top: 1px solid var(--separator);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
@@ -584,31 +742,51 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
 }
 
 .pillar-title {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text-primary);
 }
 
 .pillar-desc {
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.55;
   color: var(--text-secondary);
 }
 
-/* Seksi FAQ Ringkas */
+/* Seksi Landing Editorial & Looping Scroll Reveal */
 .landing-section {
-  margin-top: 32px;
-  padding-top: 24px;
+  margin-top: 40px;
+  padding-top: 28px;
   border-top: 1px solid var(--separator);
+  scroll-margin-top: 72px;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.landing-section.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-visual {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s;
+}
+
+.hero-visual.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .section-title {
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.015em;
   color: var(--text-primary);
   line-height: 1.3;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .faq-list {
@@ -622,11 +800,11 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
   background: var(--bg-surface);
   border: 1px solid var(--card-border);
   border-radius: 12px;
-  padding: 12px 16px;
+  padding: 14px 16px;
 }
 
 .faq-question {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
   cursor: pointer;
@@ -654,10 +832,10 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
 }
 
 .faq-answer {
-  margin-top: 8px;
-  padding-top: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
   border-top: 1px solid var(--separator-subtle);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--text-secondary);
 }
@@ -722,8 +900,8 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
 }
 
 .btn-icon-subtle {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   border: none;
   background: transparent;
@@ -751,10 +929,11 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
-  padding: 4px 6px;
+  padding: 6px 8px;
+  min-height: 34px;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  min-width: 44px;
+  min-width: 48px;
   text-align: center;
 }
 
@@ -811,7 +990,9 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
   color: var(--destructive);
   font-weight: 600;
   cursor: pointer;
-  padding: 2px 4px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
 }
 
 /* Pager PDF Multi-halaman (di bawah kanvas tanpa tumpang tindih) */
@@ -821,11 +1002,11 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
   background: var(--bg-surface);
   border: 1px solid var(--card-border);
   box-shadow: var(--shadow-md);
-  padding: 5px 14px;
+  padding: 4px 12px;
   border-radius: var(--radius-pill);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   z-index: 20;
 }
 
@@ -836,7 +1017,9 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
   font-weight: 600;
   color: var(--accent);
   cursor: pointer;
-  padding: 2px 4px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
 }
 
 .pager-btn:disabled {
@@ -888,10 +1071,9 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
 }
 
 .inset-header {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-tertiary);
-  letter-spacing: 0.05em;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
   padding-left: 14px;
 }
 
@@ -905,13 +1087,21 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
 .purpose-inline-input {
   flex: 1;
   min-width: 0;
-  border: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
   background: transparent;
   text-align: right;
   font-size: 13px;
   font-weight: 500;
   color: var(--text-primary);
   outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.purpose-inline-input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
 }
 
 .purpose-inline-input::placeholder {
@@ -926,9 +1116,9 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
 }
 
 .format-hint {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .inset-card {
@@ -1022,14 +1212,21 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
 /* Textarea iOS Style */
 .ios-textarea {
   width: 100%;
-  border: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 4px 6px;
   background: transparent;
   color: var(--text-primary);
   font-size: 14px;
   line-height: 1.4;
   resize: vertical;
   min-height: 48px;
+}
+
+.ios-textarea:focus-visible {
   outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
 }
 
 .ios-textarea::placeholder {
@@ -1233,10 +1430,10 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  gap: 8px;
+  padding: 4px 8px 4px 6px;
   font-size: 13px;
   position: relative;
-  cursor: pointer;
 }
 
 .sensor-row-item:not(:last-child)::after {
@@ -1254,6 +1451,21 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
   color: var(--accent);
 }
 
+.sensor-select-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 6px 8px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  color: inherit;
+  cursor: pointer;
+}
+
 .btn-row-del {
   border: none;
   background: transparent;
@@ -1261,25 +1473,35 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.btn-row-del:hover {
+  background: var(--destructive-subtle);
 }
 
 /* ===================================================
    10. FOOTER SATU BARIS KECIL
    =================================================== */
 .app-footer {
-  min-height: 28px;
+  min-height: 32px;
   background: var(--bg-window);
   border-top: 1px solid var(--separator);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 16px;
-  font-size: 11px;
-  line-height: 1.35;
+  padding: 6px 16px;
+  font-size: 12px;
+  line-height: 1.4;
   text-align: center;
   color: var(--text-tertiary);
-  user-select: none;
   flex-shrink: 0;
+}
+
+body:has(#appWorkspace.is-empty) .app-footer {
+  padding: 14px 16px;
 }
 
 .footer-link {
@@ -1538,9 +1760,13 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
 
   .doc-list-item {
     flex-shrink: 0;
-    padding: 4px 10px;
+    padding: 2px 4px;
     font-size: 12px;
-    height: 32px;
+    height: 36px;
+  }
+
+  .doc-select-btn {
+    padding: 4px 6px;
   }
 
   .stage-floating-bar {
@@ -1584,11 +1810,23 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
     height: 100dvh;
   }
 
+  html:has(#appWorkspace.is-empty),
+  body:has(#appWorkspace.is-empty) {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .landing-nav {
+    display: none;
+  }
+
   .app-footer {
     height: auto;
-    min-height: 28px;
-    padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
-    font-size: 11px;
+    min-height: 32px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    font-size: 12px;
     line-height: 1.4;
     text-align: center;
   }
@@ -1730,15 +1968,20 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
 
   .doc-list-item {
     flex-shrink: 0;
-    padding: 4px 8px 4px 10px;
+    padding: 2px 4px 2px 6px;
     font-size: 12px;
-    min-height: 36px;
+    min-height: 38px;
     height: auto;
   }
 
+  .doc-select-btn {
+    padding: 6px 6px;
+    min-height: 34px;
+  }
+
   .btn-doc-remove {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
   }
 
   .app-stage {
@@ -1752,7 +1995,8 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
   }
 
   body:has(#appWorkspace.is-empty) .app-stage {
-    padding: 18px 14px 28px;
+    overflow: visible;
+    padding: 20px 14px 32px;
   }
 
   body:has(#appWorkspace:not(.is-empty)) .app-stage {
@@ -1776,7 +2020,7 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
   }
 
   .empty-dropzone {
-    padding: 0 0 24px;
+    padding: 0 0 16px;
     width: 100%;
     max-width: 100%;
     margin: 0;
@@ -1784,18 +2028,18 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
 
   .dropzone-grid {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 22px;
   }
 
   .dropzone-title {
-    font-size: 25px;
+    font-size: 26px;
     line-height: 1.15;
     margin-bottom: 10px;
   }
 
   .dropzone-sub {
-    font-size: 13px;
-    margin-bottom: 16px;
+    font-size: 14px;
+    margin-bottom: 18px;
   }
 
   .dropzone-actions {
@@ -1809,24 +2053,27 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
   }
 
   .hero-drop-frame {
-    min-height: 170px;
-    padding: 20px 16px;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .steps-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 
   .hero-pillars {
-    margin-top: 24px;
-    padding-top: 18px;
     grid-template-columns: 1fr;
     gap: 14px;
   }
 
   .landing-section {
-    margin-top: 24px;
-    padding-top: 18px;
+    margin-top: 26px;
+    padding-top: 20px;
   }
 
   .section-title {
-    font-size: 16px;
+    font-size: 17px;
   }
 
   .faq-list {
@@ -1867,10 +2114,10 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
   }
 
   .btn-icon-subtle {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    min-height: 36px;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
   }
 
   .bar-divider {

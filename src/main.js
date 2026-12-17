@@ -10,11 +10,11 @@ import { getSavedPresets, saveCustomPreset, deleteCustomPreset } from './ui/pres
 import { showToast } from './ui/toast.js';
 import { createDummyKtpBitmap } from './ui/sampleDoc.js';
 import { renderSidebarDocuments } from './ui/sidebar.js';
-import { DEFAULT_WATERMARK_SETTINGS, getTodayFormatted } from './core/watermark.js';
-import { RedactionManager } from './core/redact.js';
+import { DEFAULT_WATERMARK_SETTINGS, getTodayFormatted, renderWatermark } from './core/watermark.js';
+import { RedactionManager, renderRedactions } from './core/redact.js';
 import { DocumentPreview } from './ui/preview.js';
 import { loadDocument } from './core/loader.js';
-import { fullMemoryCleanup } from './core/cleanup.js';
+import { fullMemoryCleanup, closeBitmap } from './core/cleanup.js';
 import { setupDownloadControls } from './ui/exportController.js';
 
 // ==========================================
@@ -85,6 +85,9 @@ document.addEventListener('DOMContentLoaded', () => {
   setupToolbarModes();
   setupResetModal();
   setupKeyboardShortcuts();
+  setupTablistKeyboardNav();
+  setupScrollRevealObserver();
+  renderHeroSpecimen();
 
   // Mobile Bottom Sheet Detent Toggle (Tap & Touch Swipe)
   const drawerHandle = document.querySelector('.mobile-drawer-handle');
@@ -266,8 +269,9 @@ function setupFileInputs() {
     e.target.value = '';
   });
 
-  btnSample?.addEventListener('click', async (e) => {
-    e.stopPropagation();
+  const btnHeaderSample = document.getElementById('btnHeaderSample');
+  const loadSampleDocument = async (e) => {
+    e?.stopPropagation();
     try {
       showToast('Memuat contoh dokumen...');
       const sampleBitmap = await createDummyKtpBitmap();
@@ -292,7 +296,47 @@ function setupFileInputs() {
       console.error(err);
       showToast('Gagal membuat contoh dokumen.');
     }
-  });
+  };
+
+  btnSample?.addEventListener('click', loadSampleDocument);
+  btnHeaderSample?.addEventListener('click', loadSampleDocument);
+}
+
+async function renderHeroSpecimen() {
+  const canvas = document.getElementById('heroSpecimenCanvas');
+  if (!canvas) return;
+
+  let sampleBitmap = null;
+  try {
+    sampleBitmap = await createDummyKtpBitmap();
+    const w = sampleBitmap.width;
+    const h = sampleBitmap.height;
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.drawImage(sampleBitmap, 0, 0, w, h);
+    renderRedactions(
+      ctx,
+      w,
+      h,
+      [{ id: 'specimen_nik', x: 0.21, y: 0.214, w: 0.305, h: 0.056 }],
+      null,
+      false
+    );
+    renderWatermark(ctx, w, h, {
+      ...DEFAULT_WATERMARK_SETTINGS,
+      text: `HANYA UNTUK VERIFIKASI - ${getTodayFormatted()}`,
+      fontSizePercent: 3.1,
+      opacity: 0.38,
+      color: '#C8372D'
+    });
+  } catch (err) {
+    console.warn('Hero specimen render skipped:', err);
+  } finally {
+    if (sampleBitmap) closeBitmap(sampleBitmap);
+  }
 }
 
 const SUPPORTED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.pdf'];
@@ -520,6 +564,14 @@ function updateActiveDocView() {
     if (btnNextPage) btnNextPage.disabled = doc.activePageIndex >= doc.pages.length - 1;
   } else {
     if (pdfPageNav) pdfPageNav.style.display = 'none';
+  }
+
+  const previewCanvas = document.getElementById('previewCanvas');
+  if (previewCanvas) {
+    const pageInfo = doc.pages.length > 1
+      ? `, halaman ${doc.activePageIndex + 1} dari ${doc.pages.length}`
+      : '';
+    previewCanvas.setAttribute('aria-label', `Pratinjau dokumen ${doc.name}${pageInfo}`);
   }
 
   preview.setDocumentPage(page, fileKey, redactionManager, watermarkSettings);
@@ -794,19 +846,31 @@ function updateSensorList() {
     const isSel = b.id === redactionManager.selectedBoxId;
     const row = document.createElement('div');
     row.className = `sensor-row-item ${isSel ? 'active' : ''}`;
-    row.innerHTML = `
-      <span>Kotak ${i + 1}</span>
-      <button class="btn-row-del" title="Hapus kotak">Hapus</button>
-    `;
+    row.setAttribute('role', 'listitem');
 
-    row.addEventListener('click', (e) => {
-      if (e.target.classList.contains('btn-row-del')) return;
+    const selectBtn = document.createElement('button');
+    selectBtn.type = 'button';
+    selectBtn.className = 'sensor-select-btn';
+    selectBtn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+    selectBtn.textContent = `Kotak ${i + 1}`;
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn-row-del';
+    delBtn.setAttribute('title', `Hapus Kotak ${i + 1}`);
+    delBtn.setAttribute('aria-label', `Hapus Kotak ${i + 1}`);
+    delBtn.textContent = 'Hapus';
+
+    row.appendChild(selectBtn);
+    row.appendChild(delBtn);
+
+    selectBtn.addEventListener('click', () => {
       redactionManager.selectedBoxId = b.id;
       preview.render();
       preview.onSelectionChange(b);
     });
 
-    row.querySelector('.btn-row-del')?.addEventListener('click', (e) => {
+    delBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       redactionManager.selectedBoxId = b.id;
       redactionManager.deleteSelectedBox(fileKey);
@@ -817,6 +881,29 @@ function updateSensorList() {
     });
 
     listTable.appendChild(row);
+  });
+}
+
+function setupTablistKeyboardNav() {
+  document.querySelectorAll('[role="tablist"]').forEach((tablist) => {
+    tablist.addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]:not(:disabled)'));
+      if (tabs.length === 0) return;
+
+      const currentIdx = tabs.indexOf(document.activeElement);
+      if (currentIdx === -1) return;
+
+      e.preventDefault();
+      let nextIdx = currentIdx;
+      if (e.key === 'ArrowRight') nextIdx = (currentIdx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (currentIdx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+
+      tabs[nextIdx].focus();
+      tabs[nextIdx].click();
+    });
   });
 }
 
@@ -1346,4 +1433,31 @@ function resetAll() {
 
   // Toast wajib:
   showToast('Semua data dihapus dari memori.');
+}
+
+// ==========================================
+// SCROLL REVEAL OBSERVER (LOOPING NAIK-TURUN)
+// ==========================================
+function setupScrollRevealObserver() {
+  const targets = document.querySelectorAll('.landing-section, .hero-visual');
+  if (targets.length === 0 || !('IntersectionObserver' in window)) {
+    targets.forEach(el => el.classList.add('is-revealed'));
+    return;
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-revealed');
+      } else {
+        // Hapus class agar saat digulir kembali ke atas/bawah, animasi berulang (looping)
+        entry.target.classList.remove('is-revealed');
+      }
+    });
+  }, {
+    threshold: 0.15,
+    rootMargin: '0px 0px -40px 0px'
+  });
+
+  targets.forEach(el => observer.observe(el));
 }

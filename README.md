@@ -75,15 +75,15 @@ default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src
 
 ## 🎨 Desain Sistem & Responsivitas
 
-Dirancang mengikuti prinsip tipografi editorial (**Plus Jakarta Sans**), tata letak fungsional yang rapi, standar aksesibilitas **WCAG 2.2 AA (`>= 4.5:1`)** termasuk *focus trap* modal, serta atribut ARIA lengkap:
+Dirancang mengikuti prinsip tipografi editorial (**Plus Jakarta Sans**), tata letak fungsional yang rapi, standar web modern (OpenGraph, *skip-to-content link*, navigasi keyboard penuh untuk daftar & tablist), serta aksesibilitas **WCAG 2.2 AA (`>= 4.5:1`)** termasuk *focus trap* modal:
 
 | Aspek | Implementasi |
 | :--- | :--- |
-| **Landing Page Studio** | Tampilan pembuka bersih tanpa latar berpola dekoratif berlebihan maupun animasi *scroll-reveal* artifisial; langsung menampilkan header studio, hero 2-kolom dengan kotak *drag-and-drop* interaktif, 3 pilar privasi, FAQ ringkas, dan tautan **Dukung pengembang** di footer. |
+| **Landing Page Studio** | Halaman pembuka bergulir penuh dengan header sticky (navigasi *Cara kerja*, *Keamanan*, *FAQ* + aksi *Coba contoh*), hero 2-kolom dengan pratinjau kanvas nyata KTP ber-watermark & tersensor di atas kotak *drag-and-drop*, alur 3 langkah, 3 pilar privasi, FAQ ringkas, dan tautan **Dukung pengembang** di footer. |
 | **Desktop (`>= 1025px`)** | Tata letak 3-pane studio: Sidebar daftar dokumen di kiri, Stage *dot-matrix* dengan bilah mode & *callout* sensor di luar area kanvas agar tidak menutupi dokumen, kanvas zoom dapat digulir vertikal & horizontal (`X/Y`), navigator halaman PDF di bawah kanvas, serta Inspector kanan dengan *swatch* warna pada preset. |
 | **Tablet (`768px`–`1024px`)** | Tata letak adaptif 2-pane/3-pane dengan bilah dokumen horizontal dan tombol *Tambah* yang tetap terjangkau. |
-| **Mobile (`<= 767px`)** | Bilah dokumen *wrapping* bebas gulir samping, kontrol kanvas di luar area gambar, *Bottom Sheet Drawer* (`36vh`/`68vh`) dengan tab *Watermark / Sensor / Unduh*, footer responsif ramah `safe-area-inset-bottom`, target sentuh diperbesar (`26px–44px`), dan input `16px`. |
-| **Mode Terang & Gelap** | Palet identitas **Tandain** (*vermilion* `#D6360F` / `#C43310` dark + kertas hangat `#F6F5F1` / obsidian `#0B0D13`) yang konsisten hingga sorotan kotak sensor, mengikuti `prefers-color-scheme` otomatis atau toggle manual dengan adaptasi logo (`Tandain_logo.png` / `Tandain_logo_dark.png`). |
+| **Mobile (`<= 767px`)** | Halaman pembuka bergulir penuh, bilah dokumen *wrapping* bebas gulir samping di mode editor, kontrol kanvas di luar area gambar, *Bottom Sheet Drawer* (`36vh`/`68vh`) dengan tab *Watermark / Sensor / Unduh*, footer responsif ramah `safe-area-inset-bottom`, target sentuh diperbesar (`26px–44px`), dan input `16px`. |
+| **Mode Terang & Gelap** | Palet identitas **Tandain** (*vermilion* `#D6360F` / `#C43310` dark + kertas hangat `#F6F5F1` / obsidian `#0B0D13`) dengan sinkronisasi `meta[name="theme-color"]` dan adaptasi logo (`Tandain_logo.png` / `Tandain_logo_dark.png`). |
 
 ---
 

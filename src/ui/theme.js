@@ -19,10 +19,9 @@ function updateThemeIcon(theme) {
 
 function applyThemeToDom(theme) {
   document.documentElement.setAttribute('data-theme', theme);
-  const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-  if (metaThemeColor) {
-    metaThemeColor.setAttribute('content', theme === 'dark' ? '#141821' : '#F6F5F1');
-  }
+  document.querySelectorAll('meta[name="theme-color"]').forEach((metaThemeColor) => {
+    metaThemeColor.setAttribute('content', theme === 'dark' ? '#0B0D13' : '#F6F5F1');
+  });
   updateThemeIcon(theme);
 }
 

@@ -8,7 +8,16 @@
 
   <title>Tandain — Watermark &amp; Sensor Dokumen</title>
   <meta name="description" content="Tandain dokumenmu. File tetap di perangkatmu. KTP, KK, NPWP, ijazah. Tanpa upload, tanpa akun." />
-  <meta name="theme-color" content="#F6F5F1" />
+  <meta property="og:title" content="Tandain — Watermark &amp; Sensor Dokumen" />
+  <meta property="og:description" content="Tandain dokumenmu. File tetap di perangkatmu. KTP, KK, NPWP, ijazah. Tanpa upload, tanpa akun." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content="Tandain" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Tandain — Watermark &amp; Sensor Dokumen" />
+  <meta name="twitter:description" content="Tandain dokumenmu. File tetap di perangkatmu. KTP, KK, NPWP, ijazah. Tanpa upload, tanpa akun." />
+  <meta name="theme-color" content="#F6F5F1" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B0D13" media="(prefers-color-scheme: dark)" />
 
   <link rel="icon" type="image/png" href="./icons/Tandain_Favicon.png" />
   <link rel="shortcut icon" href="./favicon.ico" />
@@ -16,6 +25,8 @@
   <link rel="manifest" href="./manifest.webmanifest" />
 </head>
 <body>
+  <a href="#mainStage" class="skip-link">Lewati ke konten utama</a>
+
   <!-- Toolbar Atas -->
   <header class="app-toolbar">
     <div class="toolbar-left">
@@ -24,7 +35,7 @@
         <img src="./icons/Tandain_logo_dark.png" alt="Tandain" class="app-logo-img app-logo-dark" height="36" />
       </div>
 
-      <!-- Label Privasi Tunggal -->
+      <!-- Label Privasi Tunggal (Mode Editor) -->
       <div class="popover-anchor">
         <button id="btnOfflineChip" type="button" class="privacy-label" aria-haspopup="dialog" aria-expanded="false" aria-label="Diproses 100% di perangkat ini" title="Informasi Privasi">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="privacy-icon" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -38,11 +49,18 @@
       </div>
     </div>
 
-    <!-- Segmented Control Toolbar Tengah: Watermark | Sensor -->
+    <!-- Navigasi Landing Page (Hanya saat belum ada berkas) -->
+    <nav class="landing-nav" aria-label="Navigasi halaman utama">
+      <a href="#cara-kerja" class="landing-nav-link">Cara kerja</a>
+      <a href="#keamanan" class="landing-nav-link">Keamanan</a>
+      <a href="#faqTitle" class="landing-nav-link">FAQ</a>
+    </nav>
+
+    <!-- Segmented Control Toolbar Tengah: Watermark | Sensor (Mode Editor) -->
     <div class="toolbar-center">
-      <div class="segmented-control" role="tablist" aria-label="Mode editor">
-        <button id="tabModeWatermark" type="button" class="seg-btn active" role="tab" aria-selected="true">Watermark</button>
-        <button id="tabModeSensor" type="button" class="seg-btn" role="tab" aria-selected="false">Sensor</button>
+      <div id="toolbarModeTabs" class="segmented-control" role="tablist" aria-label="Mode editor">
+        <button id="tabModeWatermark" type="button" class="seg-btn active" role="tab" aria-selected="true" aria-controls="watermarkControlsGroup">Watermark</button>
+        <button id="tabModeSensor" type="button" class="seg-btn" role="tab" aria-selected="false" aria-controls="sensorControlsGroup">Sensor</button>
       </div>
     </div>
 
@@ -51,6 +69,10 @@
       <button id="btnToggleTheme" type="button" class="toolbar-icon-btn" title="Ganti Tema" aria-label="Ganti Tema">
         <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display: none;" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+
+      <button id="btnHeaderSample" type="button" class="toolbar-text-btn landing-only-btn">
+        Coba contoh
       </button>
 
       <button id="btnResetApp" type="button" class="toolbar-text-btn destructive" title="Hapus semua dokumen dari memori">
@@ -74,7 +96,7 @@
         <span id="batchCountBadge" class="sidebar-count tabular">0</span>
       </div>
 
-      <div id="batchStrip" class="doc-list-scroll">
+      <div id="batchStrip" class="doc-list-scroll" role="list" aria-label="Daftar dokumen terbuka">
         <!-- Terisi secara dinamis -->
       </div>
 
@@ -96,13 +118,13 @@
     </aside>
 
     <!-- Pane 2: Area Tengah (Dropzone / Pratinjau Dokumen) -->
-    <main class="app-stage" aria-label="Area Kerja Dokumen">
+    <main id="mainStage" class="app-stage" tabindex="-1" aria-label="Area Kerja Dokumen">
 
-      <!-- Keadaan Kosong: Studio Dropzone -->
+      <!-- Keadaan Kosong: Studio Dropzone & Halaman Utama -->
       <div id="dropzoneCard" class="empty-dropzone">
-        <div class="dropzone-grid">
+        <section class="dropzone-grid" aria-label="Pengantar dan unggah dokumen">
           <div class="dropzone-box">
-            <p class="hero-kicker">100% offline di perangkat · tanpa upload</p>
+            <p class="hero-kicker">100% offline di perangkat &middot; tanpa upload</p>
             <h1 class="dropzone-title">Tandai dan sensor dokumen langsung di perangkatmu.</h1>
             <p class="dropzone-sub">Lindungi salinan KTP, KK, NPWP, dan ijazah dengan cap watermark berlapis, sensor NIK permanen, serta penghapusan metadata EXIF otomatis.</p>
             <div class="dropzone-actions">
@@ -128,38 +150,70 @@
             <input type="file" id="fileInput" multiple accept="image/jpeg,image/png,image/webp,application/pdf" style="display: none;" />
           </div>
 
-          <!-- Kolom Kanan: Dropzone Interaktif -->
+          <!-- Kolom Kanan: Specimen Pratinjau Nyata + Dropzone Interaktif -->
           <div class="hero-visual">
             <button id="dropFrameButton" type="button" class="hero-drop-frame" aria-label="Tarik dan lepas berkas ke area ini, atau tekan untuk memilih berkas">
-              <span class="drop-frame-icon" aria-hidden="true">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
-              </span>
-              <span class="drop-frame-title">Tarik &amp; lepas berkas ke sini</span>
-              <span class="drop-frame-sub">atau klik area ini untuk memilih dokumen dari perangkat</span>
-              <span class="drop-frame-note">Mendukung multi-berkas untuk ekspor satuan maupun arsip .ZIP</span>
+              <div class="specimen-frame">
+                <canvas id="heroSpecimenCanvas" class="specimen-canvas" width="640" height="404" role="img" aria-label="Contoh dokumen KTP fiktif dengan watermark merah dan kotak sensor hitam pada NIK"></canvas>
+                <span class="specimen-caption">Pratinjau hasil &middot; Watermark + sensor NIK + bebas EXIF</span>
+              </div>
+              <div class="drop-prompt-row">
+                <span class="drop-frame-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+                </span>
+                <div class="drop-prompt-copy">
+                  <span class="drop-frame-title">Tarik &amp; lepas berkas ke sini</span>
+                  <span class="drop-frame-sub">atau klik untuk memilih banyak berkas sekaligus</span>
+                </div>
+              </div>
             </button>
           </div>
-        </div>
+        </section>
+
+        <!-- Cara Kerja 3 Langkah -->
+        <section id="cara-kerja" class="landing-section" aria-labelledby="howTitle">
+          <h2 id="howTitle" class="section-title">Cara kerja dalam tiga langkah</h2>
+          <ol class="steps-grid">
+            <li class="step-item">
+              <span class="step-number tabular" aria-hidden="true">01.</span>
+              <h3 class="step-title">Pilih atau lepas dokumen</h3>
+              <p class="step-desc">Buka foto JPG, PNG, WEBP, atau dokumen PDF hingga 100 halaman langsung di memori browser.</p>
+            </li>
+            <li class="step-item">
+              <span class="step-number tabular" aria-hidden="true">02.</span>
+              <h3 class="step-title">Beri watermark dan sensor</h3>
+              <p class="step-desc">Pilih keperluan verifikasi, atur pola stempel, dan tutup NIK atau tanda tangan dengan kotak sensor hitam.</p>
+            </li>
+            <li class="step-item">
+              <span class="step-number tabular" aria-hidden="true">03.</span>
+              <h3 class="step-title">Unduh hasil bebas EXIF</h3>
+              <p class="step-desc">Ekspor sebagai PNG, JPG ringkas, PDF baru, atau arsip .ZIP tanpa metadata kamera maupun lokasi GPS.</p>
+            </li>
+          </ol>
+        </section>
 
         <!-- 3 Kemampuan Inti -->
-        <section class="hero-pillars" aria-label="Fitur keamanan utama">
-          <div class="hero-pillar-item">
-            <h2 class="pillar-title">Watermark Berlapis</h2>
-            <p class="pillar-desc">Pola penuh, silang, atau tengah dengan jaring pengaman halus dan variasi acak per cap.</p>
-          </div>
-          <div class="hero-pillar-item">
-            <h2 class="pillar-title">Sensor NIK Permanen</h2>
-            <p class="pillar-desc">Tutup data sensitif dengan kotak hitam yang menyatu langsung ke piksel hasil ekspor.</p>
-          </div>
-          <div class="hero-pillar-item">
-            <h2 class="pillar-title">EXIF Terhapus Otomatis</h2>
-            <p class="pillar-desc">Koordinat GPS, model kamera, dan stempel waktu foto dibersihkan saat rasterisasi ulang.</p>
+        <section id="keamanan" class="landing-section" aria-labelledby="pillarsTitle">
+          <h2 id="pillarsTitle" class="section-title">Dirancang untuk privasi dokumen penting</h2>
+          <div class="hero-pillars">
+            <div class="hero-pillar-item">
+              <h3 class="pillar-title">Watermark Berlapis</h3>
+              <p class="pillar-desc">Pola penuh, silang, atau tengah dengan jaring pengaman halus dan variasi acak per cap.</p>
+            </div>
+            <div class="hero-pillar-item">
+              <h3 class="pillar-title">Sensor NIK Permanen</h3>
+              <p class="pillar-desc">Tutup data sensitif dengan kotak hitam yang menyatu langsung ke piksel hasil ekspor.</p>
+            </div>
+            <div class="hero-pillar-item">
+              <h3 class="pillar-title">EXIF Terhapus Otomatis</h3>
+              <p class="pillar-desc">Koordinat GPS, model kamera, dan stempel waktu foto dibersihkan saat rasterisasi ulang.</p>
+            </div>
           </div>
         </section>
 
         <!-- FAQ Ringkas -->
         <section class="landing-section" aria-labelledby="faqTitle">
-          <h2 id="faqTitle" class="section-title">Pertanyaan Umum</h2>
+          <h2 id="faqTitle" class="section-title">Pertanyaan umum</h2>
           <div class="faq-list">
             <details class="faq-item">
               <summary class="faq-question">Apakah dokumen saya benar-benar tidak dikirim ke server?</summary>
@@ -187,10 +241,10 @@
         <!-- Subtoolbar Pratinjau (Sticky di atas stage, tidak menutupi dokumen) -->
         <div class="stage-top-controls">
           <div class="stage-floating-bar">
-            <div class="segmented-control" role="tablist" aria-label="Mode pratinjau">
-              <button id="btnViewAfter" type="button" class="seg-btn active" role="tab" aria-selected="true">Hasil</button>
-              <button id="btnViewSplit" type="button" class="seg-btn" role="tab" aria-selected="false">Belah</button>
-              <button id="btnViewBefore" type="button" class="seg-btn" role="tab" aria-selected="false">Sebelum</button>
+            <div id="previewViewTabs" class="segmented-control" role="tablist" aria-label="Mode pratinjau">
+              <button id="btnViewAfter" type="button" class="seg-btn active" role="tab" aria-selected="true" aria-controls="canvasViewport">Hasil</button>
+              <button id="btnViewSplit" type="button" class="seg-btn" role="tab" aria-selected="false" aria-controls="canvasViewport">Belah</button>
+              <button id="btnViewBefore" type="button" class="seg-btn" role="tab" aria-selected="false" aria-controls="canvasViewport">Sebelum</button>
             </div>
 
             <span class="bar-divider" aria-hidden="true"></span>
@@ -224,7 +278,7 @@
 
         <!-- Canvas Stage Viewport (Scrollable X & Y saat zoom > 100%) -->
         <div id="canvasViewport" class="canvas-stage-wrapper">
-          <canvas id="previewCanvas"></canvas>
+          <canvas id="previewCanvas" role="img" aria-label="Pratinjau dokumen aktif"></canvas>
         </div>
 
         <!-- Pagination PDF Multi-halaman -->
@@ -247,10 +301,10 @@
 
         <!-- Tab Bar Mobile -->
         <div class="mobile-tab-switch">
-          <div class="segmented-control" role="tablist" aria-label="Panel pengaturan">
-            <button id="mTabWatermark" type="button" class="seg-btn active" role="tab" aria-selected="true">Watermark</button>
-            <button id="mTabSensor" type="button" class="seg-btn" role="tab" aria-selected="false">Sensor</button>
-            <button id="mTabUnduh" type="button" class="seg-btn" role="tab" aria-selected="false">Unduh</button>
+          <div id="mobilePanelTabs" class="segmented-control" role="tablist" aria-label="Panel pengaturan">
+            <button id="mTabWatermark" type="button" class="seg-btn active" role="tab" aria-selected="true" aria-controls="watermarkControlsGroup">Watermark</button>
+            <button id="mTabSensor" type="button" class="seg-btn" role="tab" aria-selected="false" aria-controls="sensorControlsGroup">Sensor</button>
+            <button id="mTabUnduh" type="button" class="seg-btn" role="tab" aria-selected="false" aria-controls="exportControlsGroup">Unduh</button>
           </div>
         </div>
 
@@ -259,7 +313,7 @@
 
           <!-- Inset Group: Preset Tujuan -->
           <div class="inset-group">
-            <div class="inset-header">TUJUAN &amp; PRESET</div>
+            <div class="inset-header">Tujuan &amp; Preset</div>
             <div class="inset-card">
               <div id="presetChipsContainer" class="preset-segmented-grid">
                 <!-- Terisi via presets.js -->
@@ -269,7 +323,7 @@
 
           <!-- Inset Group: Teks Watermark -->
           <div class="inset-group">
-            <div class="inset-header">TEKS WATERMARK</div>
+            <div class="inset-header">Teks Watermark</div>
             <div class="inset-card">
               <div class="list-row purpose-row">
                 <label for="inputPurpose" class="row-label-sub">Keperluan</label>
@@ -287,7 +341,7 @@
 
           <!-- Inset Group: Tampilan Utama -->
           <div class="inset-group">
-            <div class="inset-header">TAMPILAN</div>
+            <div class="inset-header">Tampilan</div>
             <div class="inset-card">
               <div class="list-row">
                 <span class="row-label">Pola</span>
@@ -423,7 +477,7 @@
         <!-- KONTROL SENSOR -->
         <div id="sensorControlsGroup" class="inspector-section" style="display: none;">
           <div class="inset-group">
-            <div class="inset-header">ALAT SENSOR</div>
+            <div class="inset-header">Alat Sensor</div>
             <div class="inset-card">
               <div class="list-row">
                 <span class="row-label">Sensor manual</span>
@@ -440,21 +494,21 @@
 
           <div class="inset-group">
             <div class="inset-header-row">
-              <span class="inset-header">AREA SENSOR AKTIF</span>
+              <span class="inset-header">Area Sensor Aktif</span>
               <button type="button" id="btnClearAllBoxes" class="btn-plain-sm destructive-text" style="display: none;">Hapus semua</button>
             </div>
             <div class="inset-card">
               <div id="sensorBoxListEmpty" class="list-row text-secondary">
                 <span>Belum ada area sensor</span>
               </div>
-              <div id="sensorChips" class="sensor-list-table"></div>
+              <div id="sensorChips" class="sensor-list-table" role="list" aria-label="Daftar area sensor"></div>
             </div>
           </div>
         </div>
 
         <!-- INSET GROUP: UNDUH / EKSPOR -->
         <div id="exportControlsGroup" class="inset-group export-group">
-          <div class="inset-header">UNDUH</div>
+          <div class="inset-header">Unduh</div>
           <div class="inset-card">
             <div class="list-row">
               <span class="row-label">Format</span>
