@@ -590,11 +590,119 @@ body:has(#appWorkspace:not(.is-empty)) .app-stage {
   color: var(--text-tertiary);
 }
 
-/* Specimen Pratinjau Nyata + Dropzone Interaktif */
+/* Specimen Pratinjau Nyata + Dropzone Interaktif dengan Floating Glassmorphic Badges */
 .hero-visual {
+  position: relative;
   display: flex;
   align-items: stretch;
   justify-content: center;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s;
+}
+
+.hero-visual.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-visual-container {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ambient background glow circle behind specimen */
+.hero-visual-container::before {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(232, 50, 12, 0.18) 0%, rgba(30, 144, 255, 0.12) 50%, transparent 70%);
+  border-radius: 50%;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: blur(28px);
+}
+
+.floating-badge {
+  position: absolute;
+  z-index: 10;
+  background: var(--bg-surface);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 210px;
+  animation: floatBadge 4s ease-in-out infinite;
+}
+
+.badge-top-left {
+  top: -16px;
+  left: -20px;
+  animation-delay: 0s;
+}
+
+.badge-bottom-right {
+  bottom: -16px;
+  right: -20px;
+  animation-delay: 2s;
+}
+
+@keyframes floatBadge {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.badge-icon-wrap {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.badge-icon-wrap.secure {
+  background: rgba(21, 128, 61, 0.12);
+  color: var(--status-safe);
+}
+
+.badge-icon-wrap.fast {
+  background: rgba(232, 50, 12, 0.12);
+  color: var(--accent);
+}
+
+.badge-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.badge-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.badge-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
 }
 
 .hero-drop-frame {

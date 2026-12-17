@@ -150,30 +150,52 @@
             <input type="file" id="fileInput" multiple accept="image/jpeg,image/png,image/webp,application/pdf" style="display: none;" />
           </div>
 
-          <!-- Kolom Kanan: Specimen Pratinjau Nyata + Dropzone Interaktif -->
+          <!-- Kolom Kanan: Specimen Pratinjau Nyata + Dropzone Interaktif dengan Glassmorphism Badges -->
           <div class="hero-visual">
-            <button id="dropFrameButton" type="button" class="hero-drop-frame" aria-label="Tarik dan lepas berkas ke area ini, atau tekan untuk memilih berkas">
-              <div class="specimen-frame">
-                <canvas id="heroSpecimenCanvas" class="specimen-canvas" width="640" height="404" role="img" aria-label="Contoh dokumen KTP fiktif dengan watermark merah dan kotak sensor hitam pada NIK"></canvas>
-                <span class="specimen-caption">Pratinjau hasil &middot; Watermark + sensor NIK + bebas EXIF</span>
-              </div>
-              <div class="drop-prompt-row">
-                <span class="drop-frame-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
-                </span>
-                <div class="drop-prompt-copy">
-                  <span class="drop-frame-title">Tarik &amp; lepas berkas ke sini</span>
-                  <span class="drop-frame-sub">atau klik untuk memilih banyak berkas sekaligus</span>
+            <div class="hero-visual-container">
+              <div class="floating-badge badge-top-left">
+                <div class="badge-icon-wrap secure">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div class="badge-text">
+                  <span class="badge-title">100% Offline</span>
+                  <span class="badge-sub">Tanpa upload server</span>
                 </div>
               </div>
-            </button>
+
+              <div class="floating-badge badge-bottom-right">
+                <div class="badge-icon-wrap fast">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <div class="badge-text">
+                  <span class="badge-title">EXIF Stripped</span>
+                  <span class="badge-sub">GPS &amp; kamera bersih</span>
+                </div>
+              </div>
+
+              <button id="dropFrameButton" type="button" class="hero-drop-frame" aria-label="Tarik dan lepas berkas ke area ini, atau tekan untuk memilih berkas">
+                <div class="specimen-frame">
+                  <canvas id="heroSpecimenCanvas" class="specimen-canvas" width="640" height="404" role="img" aria-label="Contoh dokumen KTP fiktif dengan watermark merah dan kotak sensor hitam pada NIK"></canvas>
+                  <span class="specimen-caption">Pratinjau hasil &middot; Watermark + sensor NIK + bebas EXIF</span>
+                </div>
+                <div class="drop-prompt-row">
+                  <span class="drop-frame-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+                  </span>
+                  <div class="drop-prompt-copy">
+                    <span class="drop-frame-title">Tarik &amp; lepas berkas ke sini</span>
+                    <span class="drop-frame-sub">atau klik untuk memilih banyak berkas sekaligus</span>
+                  </div>
+                </div>
+              </button>
+            </div>
           </div>
         </section>
 
-        <!-- Cara Kerja 3 Langkah -->
+        <!-- Cara Kerja 4 Langkah -->
         <section id="cara-kerja" class="landing-section" aria-labelledby="howTitle">
-          <h2 id="howTitle" class="section-title">Cara kerja dalam tiga langkah</h2>
-          <ol class="steps-grid">
+          <h2 id="howTitle" class="section-title">Cara kerja dalam empat langkah mudah</h2>
+          <ol class="steps-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
             <li class="step-item">
               <span class="step-number tabular" aria-hidden="true">01.</span>
               <h3 class="step-title">Pilih atau lepas dokumen</h3>
@@ -186,6 +208,11 @@
             </li>
             <li class="step-item">
               <span class="step-number tabular" aria-hidden="true">03.</span>
+              <h3 class="step-title">Atur sensor presisi</h3>
+              <p class="step-desc">Seret kursor pada area pratinjau untuk membuat kotak sensor hitam di atas data pribadi secara permanen.</p>
+            </li>
+            <li class="step-item">
+              <span class="step-number tabular" aria-hidden="true">04.</span>
               <h3 class="step-title">Unduh hasil bebas EXIF</h3>
               <p class="step-desc">Ekspor sebagai PNG, JPG ringkas, PDF baru, atau arsip .ZIP tanpa metadata kamera maupun lokasi GPS.</p>
             </li>
@@ -621,9 +648,46 @@
   <!-- Toast Notifikasi -->
   <div id="toastContainer" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Footer Satu Baris -->
-  <footer class="app-footer">
-    <p>&copy; 2026 Tandain · Dikembangkan oleh <a href="https://www.threads.com/@luthafiyyan_" target="_blank" rel="noopener noreferrer" class="footer-link">Luthafiyyan</a> · <a href="https://teer.id/luthafiyyan" target="_blank" rel="noopener noreferrer" class="footer-link">Dukung pengembang</a> · 100% offline tanpa server</p>
+  <!-- Footer Multi-Kolom SaaS -->
+  <footer class="app-footer-saas" style="background: #1F242D; color: #9CA3AF; padding: 48px 24px 24px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 13px;">
+    <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; margin-bottom: 32px;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: #FFFFFF; font-weight: 700; font-size: 16px;">
+          <span>Tandain</span>
+        </div>
+        <p style="line-height: 1.6; color: #9CA3AF; margin-bottom: 16px;">Aplikasi perlindungan dan sensor dokumen 100% offline tanpa upload server. Data KTP, KK, NPWP, dan ijazah tetap aman di perangkatmu.</p>
+        <p style="font-size: 12px; color: #6B7280;">100% offline &middot; <code>connect-src 'none'</code></p>
+      </div>
+      <div>
+        <h4 style="color: #FFFFFF; font-weight: 600; margin-bottom: 12px; font-size: 14px;">Tautan Cepat</h4>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px;">
+          <li><a href="#mainStage" style="color: #9CA3AF; text-decoration: none;">Beranda</a></li>
+          <li><a href="#cara-kerja" style="color: #9CA3AF; text-decoration: none;">Cara Kerja</a></li>
+          <li><a href="#keamanan" style="color: #9CA3AF; text-decoration: none;">Keamanan</a></li>
+          <li><a href="#faqTitle" style="color: #9CA3AF; text-decoration: none;">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="color: #FFFFFF; font-weight: 600; margin-bottom: 12px; font-size: 14px;">Tentang Kami</h4>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px;">
+          <li><a href="https://www.threads.com/@luthafiyyan_" target="_blank" rel="noopener noreferrer" style="color: #9CA3AF; text-decoration: none;">Luthafiyyan</a></li>
+          <li><a href="https://teer.id/luthafiyyan" target="_blank" rel="noopener noreferrer" style="color: #34D399; text-decoration: none; font-weight: 500;">Dukung Pengembang</a></li>
+          <li><span style="color: #9CA3AF;">Privasi Terjamin</span></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="color: #FFFFFF; font-weight: 600; margin-bottom: 12px; font-size: 14px;">Kontak &amp; Privasi</h4>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px;">
+          <li><span style="color: #9CA3AF;">Tanpa Backend / Database</span></li>
+          <li><span style="color: #9CA3AF;">Rasterisasi Klien Langsung</span></li>
+          <li><span style="color: #9CA3AF;">EXIF Stripped Otomatis</span></li>
+        </ul>
+      </div>
+    </div>
+    <div style="max-width: 1200px; margin: 0 auto; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #6B7280;">
+      <p>&copy; 2026 Tandain. Seluruh hak cipta dilindungi.</p>
+      <p>Dikembangkan oleh <a href="https://www.threads.com/@luthafiyyan_" target="_blank" rel="noopener noreferrer" style="color: #34D399; text-decoration: none;">Luthafiyyan</a></p>
+    </div>
   </footer>
 
   <script type="module" src="/src/main.js"></script>
